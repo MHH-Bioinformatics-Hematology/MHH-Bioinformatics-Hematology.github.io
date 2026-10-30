@@ -21,6 +21,10 @@ weekly practical session.
 | Lecture | Tuesday, 2026-10-13 | Tuesdays, 17:00 c.t. to 19:00 | Theoretisches Institut 2 (J6), seminar room 70 |
 | Practical session | Friday, 2026-10-16 | Fridays, 16:00 c.t. | Theoretisches Institut 2 (J6), multimedia room |
 
+Christmas break: the last lecture before the break is on Tuesday, 2026-12-15, and the last
+practical session on Friday, 2026-12-11. The lectures continue on Tuesday, 2027-01-05, and the
+practical sessions on Friday, 2027-01-08.
+
 ## Material
 
 Slides, exercise sheets and data are provided in ILIAS, the MHH e-learning system, as PDF for

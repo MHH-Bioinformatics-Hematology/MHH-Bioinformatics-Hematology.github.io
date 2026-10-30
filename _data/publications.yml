@@ -1,5 +1,8 @@
 # One entry per publication, newest first. 'text' may contain <b> and <i>.
 - year: 2026
+  text: '<b>Wolff J</b>. vardictcpp: a C++ reimplementation of the VarDict variant caller. <i>GigaByte</i>, article 194.'
+  doi: "10.46471/gigabyte.194"
+- year: 2026
   text: 'Krauth R, Kumar A, <b>Wolff J</b>. Hi-cGAN: Prediction of Hi-C interaction matrices with conditional generative adversarial networks. <i>bioRxiv</i> (preprint).'
   doi: "10.64898/2026.08.30.748103"
 - year: 2023
