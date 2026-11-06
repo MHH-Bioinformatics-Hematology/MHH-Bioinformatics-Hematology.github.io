@@ -266,3 +266,6 @@ table.stats td.num { text-align: right; font-variant-numeric: tabular-nums; }
   .eyebrow { font-size: 0.75rem; letter-spacing: 0.06em; }
   html { scroll-padding-top: 1rem; }
 }
+
+/* short notices such as a room change */
+.notice { color: var(--accent-2); font-weight: 700; margin-top: 1rem; }
