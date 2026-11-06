@@ -331,6 +331,62 @@ permalink: /research/
         The manuscript is submitted for peer review.
       </p>
     </div>
+
+    <h4 class="sub">Epigenetic Graph Analyzer: promoter capture Hi-C as a graph</h4>
+    <div class="prose">
+      <p>
+        Promoter capture Hi-C enriches the Hi-C library for fragments that contain a promoter, so it
+        measures the contacts of thousands of promoters at high depth, but only as pairs with a promoter.
+        Contacts between two non-baited elements, such as two enhancers of the same gene, are never
+        measured. The <a href="https://github.com/joachimwolff/Epigenetic-Graph-Analyzer">Epigenetic
+        Graph Analyzer</a> (EGA) represents the called interactions as a graph whose nodes are restriction
+        fragments and whose edges are significant interactions. Promoters and other ends share one node
+        space, so a path can pass through a promoter, and two elements that both contact the same promoter
+        become an indirect contact two steps apart. On this graph EGA derives indirect contacts and
+        communities of co-interacting promoters and elements, and checks them against ligation-free
+        multi-way data (SPRITE, GAM, Pore-C): graph neighbours occur together in single nuclei more often
+        than distance-matched control pairs, up to two to three steps.
+      </p>
+      <p>
+        In differential mode EGA compares two conditions. It attaches chromatin marks, chromatin states and
+        gene expression to the graph and writes one report per differentially expressed gene, from the
+        promoter outwards: which interactions were gained or lost, which marks changed at the promoter, at
+        its direct partners and at elements two or three steps away, with a per-gene test, a mirror control
+        at the same genomic distance and the multi-way support. The reports list observations and their
+        support; which candidate to follow up is left to the analyst. EGA consumes the calls of CHiCAGO,
+        HOMER or other callers and cool matrices and does not call interactions itself. The documentation
+        with a tutorial and a case study is at
+        <a href="https://epigenetic-graph-analyzer.readthedocs.io/">epigenetic-graph-analyzer.readthedocs.io</a>.
+      </p>
+    </div>
+    <figure>
+      <img src="{{ '/assets/img/ega-concept.png' | relative_url }}" alt="From pairwise interactions along the genome to a graph of measured interactions, and from the graph to indirect contacts and communities" loading="lazy">
+      <figcaption>
+        From arcs to a graph. The pairwise interactions of promoter capture Hi-C (left) become a graph of
+        measured interactions (middle); indirect contacts between other ends and communities follow from it (right).
+      </figcaption>
+    </figure>
+    <div class="figure-row">
+      <figure>
+        <img src="{{ '/assets/img/ega-hoxa-graph.png' | relative_url }}" alt="Promoter-centred interaction graph of the mouse Hoxa locus with baited promoters as squares and other ends as circles" loading="lazy">
+        <figcaption>The promoter-centred graph of the mouse <i>Hoxa</i> locus (pcHi-C of Kessler et al. 2023), baited promoters as squares.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ '/assets/img/ega-hoxa3-differential.png' | relative_url }}" alt="Differential view of Hoxa3 between mandibular arch and second pharyngeal arch: gained and lost interaction arcs along chr6 and the neighbourhood graph coloured by interaction and H3K27ac change" loading="lazy">
+        <figcaption>
+          The differential view of <i>Hoxa3</i> between the mandibular arch and the second pharyngeal arch:
+          gained (red) and lost (blue) interactions along the locus, and the neighbourhood graph coloured by the
+          change of interactions, expression and H3K27ac.
+        </figcaption>
+      </figure>
+    </div>
+    <figure>
+      <img src="{{ '/assets/img/ega-report-hoxa3.png' | relative_url }}" alt="Top of the gene report of Hoxa3 with the at-a-glance text and the explanation ladder from the promoter outwards" loading="lazy">
+      <figcaption>
+        The gene report of <i>Hoxa3</i>: the text says what changed at which level, the ladder on the right shows
+        the levels from the promoter outwards, filled where a level accounts for the expression change.
+      </figcaption>
+    </figure>
     </article>
 
     <article class="topic">
