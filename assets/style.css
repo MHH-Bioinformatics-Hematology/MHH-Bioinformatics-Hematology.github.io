@@ -268,4 +268,4 @@ table.stats td.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 
 /* short notices such as a room change */
-.notice { color: var(--accent-2); font-weight: 700; margin-top: 1rem; }
+.notice { color: var(--accent-2); font-weight: 700; margin: 0 0 1.25rem; }
