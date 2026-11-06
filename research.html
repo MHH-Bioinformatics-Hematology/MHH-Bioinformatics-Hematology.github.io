@@ -387,6 +387,38 @@ permalink: /research/
         the levels from the promoter outwards, filled where a level accounts for the expression change.
       </figcaption>
     </figure>
+
+    <h4 class="sub">A scoring function for Hi-C prediction</h4>
+    <div class="prose">
+      <p>
+        Training a Hi-C predictor means searching over hyperparameters, and the search needs a number
+        that says how good a predicted matrix is. The usual similarity measures were made to compare
+        replicate experiments, and a search that maximises one of them is happy with matrices that score
+        well without looking like Hi-C: a diagonal with the right decay and no domains, or domains in the
+        right places with the wrong contrast. The
+        <a href="https://github.com/joachimwolff/hyperparameterScoringHiC">hyperparameterScoringHiC</a>
+        repository holds the study behind a scoring function that follows an expert instead. Several
+        hundred predicted matrices from Hi-cGAN and other predictors were ranked by eye in pairwise
+        comparisons, by one expert and later by three further raters, which gives a target with a known
+        reliability ceiling. Nine similarity measures (HiCRep, GenomeDISCO, HiC-Spector, QuASAR-Rep,
+        ENT3C, a distance-stratified Pearson correlation and three TAD-based scores) are computed for
+        every matrix, and regressors trained on subsets of them learn to reproduce the expert ranking.
+        The combination reproduces the expert's decisions about as often as an independent human rater
+        does, and in a simulated search it picks a matrix from the top tenth of the ranking far more often
+        than the best single measure. The rankings, the measures and the matrices are deposited on
+        Zenodo (<a href="https://doi.org/10.5281/zenodo.17296001">10.5281/zenodo.17296001</a>), the
+        pairwise ranking was collected with a multi-user fork of image-ranker, and the manuscript is
+        submitted for peer review.
+      </p>
+    </div>
+    <figure>
+      <img src="{{ '/assets/img/hicscoring-rank-bands.png' | relative_url }}" alt="Five averaged Hi-C matrices for five bands of the expert ranking from worst to best, next to the measured matrix" loading="lazy">
+      <figcaption>
+        Predicted matrices of GM12878 chr2:20 to 24 Mb averaged within five bands of the expert ranking,
+        from the lowest ranked (left) to the highest, and the measured matrix (right). The structure the
+        expert rewards is visible without any measure: domains appear with increasing rank.
+      </figcaption>
+    </figure>
     </article>
 
     <article class="topic">
