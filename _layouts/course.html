@@ -8,6 +8,7 @@ layout: default
     <dl class="facts">
       <dt>Term</dt><dd>{{ page.term }}{% if page.date_text %} ({{ page.date_text }}){% endif %}</dd>
       <dt>Program</dt><dd>{{ page.program }}</dd>
+      {% if page.instructors %}<dt>Instructors</dt><dd>{{ page.instructors }}</dd>{% endif %}
       {% if page.topics %}<dt>Topics</dt><dd>{{ page.topics | join: ", " }}</dd>{% endif %}
     </dl>
 
