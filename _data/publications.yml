@@ -1,5 +1,8 @@
 # One entry per publication, newest first. 'text' may contain <b> and <i>.
 - year: 2026
+  text: 'Witalisz-Siepracka A, Harm T, Klampfl T, Zdársky B, Ringhofer B, Gamper E, Edtmayer S, Graichen U, Pavić P, Geiselhart S, Foßelteder J, Hoermann G, Li J, Green AR, Crodel C, <b>Wolff J</b>, Heidel FH, Klee S, Podar K, Reinisch A, Zebisch A, Kollmann K, Stoiber D. Mutant calreticulin-driven myeloproliferative neoplasms favour the emergence of TIGIT-positive NK cells. <i>Leukemia</i>.'
+  doi: "10.1038/s41375-026-03175-y"
+- year: 2026
   text: '<b>Wolff J</b>. FlexCible: flexible-input prediction of chromatin architecture from chromatin marks and a consensus matrix. <i>Research Square</i> (preprint).'
   doi: "10.21203/rs.3.rs-11942784/v1"
 - year: 2026
