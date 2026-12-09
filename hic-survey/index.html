@@ -161,6 +161,9 @@ permalink: /hic-survey/
     <h2>How the table was made</h2>
     <p>Libraries were selected from GEO and the Sequence Read Archive. All read pairs of each library were aligned to hg19 or mm10 with minibwa and processed with hicBuildMatrix of <a href="https://github.com/deeptools/HiCExplorer">HiCExplorer</a> into a contact matrix at 5 kb. The values are the quality report of that run. Libraries whose full run has not finished yet are not listed.</p>
     <p>The lab of a library is the last author of the publication linked to its study. Without a publication it is the contact lab of the GEO series, then the submitting centre of the SRA record. Different spellings of one person, such as Ren B, Bing Ren and Ren lab, are merged by surname and first initial. The lab filter also searches every recorded spelling. The detail view names the source of the lab.</p>
+    <h2>Comparison with single cells</h2>
+    <p>Libraries of a cell type that also has single-cell data show the median of those single cells. A library matches when its cell type, sample source or title names the same cell line, with the same species. Cells derived or differentiated from a line, such as neurons from embryonic stem cells, do not match. Line names with a second meaning, such as E14 for embryonic day 14, count only in the cell type fields.</p>
+    <p>HeLa matches only when the record names HeLa S3, the subline of the single-cell data; HeLa Kyoto and HeLa without a subline do not match. Mouse embryonic stem cells and fibroblasts are compared as cell types: the bulk libraries come from several lines, such as E14, R1 or F123, while the single cells come from the lines of their own studies.</p>
   </section>
   </div>
   <div role="tabpanel" id="panel-sc" aria-labelledby="tab-sc" hidden>
