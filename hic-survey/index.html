@@ -24,6 +24,7 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
 .lk-card { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0.9rem 1rem; min-width: 0; }
 .lk-card h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 0.5rem; }
 .lk-hist { width: 100%; height: auto; display: block; }
+.lk-scatter-card { margin: 0 0 1rem; }
 .lk-hist text { font: 11px system-ui, sans-serif; fill: var(--muted); }
 .lk-hist text.lk-lab { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
 .lk-stats { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.8rem; margin: 0; font-variant-numeric: tabular-nums; }
@@ -127,6 +128,12 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
       <button type="button" id="lk-reset">Clear filters</button>
       <button type="button" id="lk-dl">Download selection (TSV)</button>
     </span>
+  </div>
+
+  <div class="lk-card lk-scatter-card">
+    <h2>Contacts between chromosomes and between mitochondrial and nuclear DNA</h2>
+    <svg class="lk-hist" id="lk-scatter" role="img" aria-label="Scatter plot of the inter-chromosomal share against the share of contacts between mitochondrial and nuclear DNA, one point per library"></svg>
+    <p class="lk-small" id="lk-scatter-note" style="margin:0.3rem 0 0"></p>
   </div>
 
   <div class="lk-summary">
@@ -595,13 +602,67 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
   window.addEventListener('resize', function () {
     clearTimeout(lkResize);
     lkResize = setTimeout(function () {
+      if (document.getElementById('lk-scatter') && window.lkScatter) { window.lkScatter(); }
       document.querySelectorAll('svg.lk-hist').forEach(function (svg) {
         if (svg._lkArgs && svg.getBoundingClientRect().width > 0) { window.lkDrawHist.apply(null, [svg].concat(svg._lkArgs)); }
       });
     }, 150);
   });
 
+  // Spearman rank correlation
+  function spearman(xs, ys) {
+    var rank = function (a) {
+      var idx = a.map(function (v, i) { return i; }).sort(function (i, j) { return a[i] - a[j]; }), r = new Array(a.length);
+      for (var i = 0; i < idx.length;) { var j = i; while (j + 1 < idx.length && a[idx[j + 1]] === a[idx[i]]) { j++; } for (var k = i; k <= j; k++) { r[idx[k]] = (i + j) / 2; } i = j + 1; }
+      return r;
+    };
+    var rx = rank(xs), ry = rank(ys), n = xs.length, mx = (n - 1) / 2, sxy = 0, sxx = 0, syy = 0;
+    for (var i = 0; i < n; i++) { sxy += (rx[i] - mx) * (ry[i] - mx); sxx += (rx[i] - mx) * (rx[i] - mx); syy += (ry[i] - mx) * (ry[i] - mx); }
+    return sxy / Math.sqrt(sxx * syy);
+  }
+
+  function scatter() {
+    var svg = $('lk-scatter'), Wd = Math.max(320, Math.round(svg.getBoundingClientRect().width || 900)), H = 340;
+    var L = 64, R = 26, T = 12, B = 40, pw = Wd - L - R, ph = H - T - B;
+    var Y0 = -3, Y1 = 2;  // log10 of 0.001 % to 100 %; libraries without chrM-nuclear contacts sit on the bottom line
+    var sx = function (v) { return L + Math.min(v, 100) / 100 * pw; };
+    var sy = function (v) { var l = v > 0 ? Math.max(Y0, Math.log10(v)) : Y0; return T + ph - (l - Y0) / (Y1 - Y0) * ph; };
+    var has = function (r) { return r.m[4] != null && r.m[CHRM] != null; };
+    var active = rows.length < all.length, sel = {};
+    if (active) { rows.forEach(function (r) { sel[r.x] = 1; }); }
+    var o = [];
+    for (var e = Y0; e <= Y1; e++) {
+      var y = sy(Math.pow(10, e));
+      o.push('<line x1="' + L + '" x2="' + (L + pw) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + (e === Y0 ? '≤ ' : '') + (+Math.pow(10, e).toPrecision(1)) + ' %</text>');
+    }
+    for (var t = 0; t <= 100; t += 20) { o.push('<text x="' + sx(t) + '" y="' + (T + ph + 18) + '" text-anchor="middle">' + t + ' %</text>'); }
+    o.push('<line x1="' + L + '" x2="' + (L + pw) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '" stroke="var(--muted)"/>');
+    o.push('<text x="' + (L + pw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + (pw < 500 ? 'Inter-chromosomal share' : 'Inter-chromosomal share of valid contacts (lower is better)') + '</text>');
+    o.push('<text transform="translate(12,' + (T + ph / 2) + ') rotate(-90)" text-anchor="middle">' + (pw < 500 ? 'chrM with nuclear DNA' : 'chrM with nuclear DNA (lower is better)') + '</text>');
+    var pts = all.filter(has), xs = [], ys = [];
+    pts.forEach(function (r) {
+      var on = !active || sel[r.x];
+      if (on) { xs.push(r.m[4]); ys.push(r.m[CHRM]); }
+      if (active && on) { return; }
+      o.push('<circle cx="' + sx(r.m[4]).toFixed(1) + '" cy="' + sy(r.m[CHRM]).toFixed(1) + '" r="2.4" fill="' + (active ? 'var(--line)' : 'var(--accent)') + '" fill-opacity="' + (active ? '0.9' : '0.35') + '"><title>' + esc(r.x) + ' · ' + esc(r.ce) + ' · ' + esc(r.lab) + '\ninter-chromosomal ' + r.m[4].toFixed(1) + ' %, chrM with nuclear DNA ' + fmtM(r.m[CHRM]) + ' %</title></circle>');
+    });
+    if (active) {
+      pts.forEach(function (r) {
+        if (!sel[r.x]) { return; }
+        o.push('<circle cx="' + sx(r.m[4]).toFixed(1) + '" cy="' + sy(r.m[CHRM]).toFixed(1) + '" r="3.4" fill="var(--accent-2)" stroke="var(--surface)" stroke-width="1"><title>' + esc(r.x) + ' · ' + esc(r.ce) + ' · ' + esc(r.lab) + '\ninter-chromosomal ' + r.m[4].toFixed(1) + ' %, chrM with nuclear DNA ' + fmtM(r.m[CHRM]) + ' %</title></circle>');
+      });
+    }
+    svg.setAttribute('viewBox', '0 0 ' + Wd + ' ' + H);
+    svg.innerHTML = o.join('');
+    var rho = xs.length > 2 ? spearman(xs, ys) : null;
+    $('lk-scatter-note').textContent = 'One point per library' + (active ? '; red: the current selection, grey: all others' : '') + '. ' +
+      xs.length.toLocaleString('en-US') + (active ? ' selected' : '') + ' libraries with a mitochondrial count' + (rho == null ? '' : ', Spearman correlation ' + rho.toFixed(2)) + '. ' +
+      'The vertical axis is logarithmic; libraries without any contact between chrM and nuclear DNA sit on the bottom line. Libraries still being counted are missing.';
+  }
+
+  window.lkScatter = scatter;
   function hist() {
+    scatter();
     var vals = function (list) { return list.map(function (r) { return r.m[4]; }).filter(function (v) { return v != null; }); };
     var s = scSelection(), active = rows.length < all.length;
     var extra = active && s.types.length === 1 ? {v: median(s.cells), label: 'single cells ' + s.types[0] + ' ' + median(s.cells).toFixed(1) + ' %'} : null;
