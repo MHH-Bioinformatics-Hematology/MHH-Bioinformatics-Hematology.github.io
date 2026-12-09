@@ -1,5 +1,8 @@
 # One entry per publication, newest first. 'text' may contain <b> and <i>.
 - year: 2026
+  text: '<b>Wolff J</b>. FlexCible: flexible-input prediction of chromatin architecture from chromatin marks and a consensus matrix. <i>Research Square</i> (preprint).'
+  doi: "10.21203/rs.3.rs-11942784/v1"
+- year: 2026
   text: '<b>Wolff J</b>. vardictcpp: a C++ reimplementation of the VarDict variant caller. <i>GigaByte</i>, article 194.'
   doi: "10.46471/gigabyte.194"
 - year: 2026
