@@ -5,13 +5,6 @@ permalink: /teaching/
 <section class="page">
   <div class="wrap">
     <h1 class="page-title">Teaching</h1>
-    <p>
-      The Galaxy and Python courses and the machine learning lectures are part of the PhD programs of the
-      <a href="https://www.mhh.de/hbrs">Hannover Biomedical Research School (HBRS)</a>,
-      the graduate school of MHH. In addition, there are lectures in the MHH master's program Biomedical Data Science.
-      Each course has its own page with the course material.
-    </p>
-
     {% assign sorted = site.courses | sort: "term_order" | reverse %}
     {% assign terms = sorted | group_by: "term" %}
     {% for t in terms %}
