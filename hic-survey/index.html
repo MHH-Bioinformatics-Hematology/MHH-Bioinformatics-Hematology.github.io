@@ -58,7 +58,7 @@ permalink: /hic-survey/
   <p class="lk-back"><a href="{{ '/' | relative_url }}">&larr; MHH Bioinformatics Hematology</a></p>
   <h1>Public Hi-C library lookup</h1>
   <p>This page lists quality values for 5,033 public Hi-C, Micro-C and related libraries of human and mouse from 1,241 studies. Search by author, lab, cell type, assay or accession to see how a library compares with all others.</p>
-  <p class="lk-small">Every library was processed in the same way from its first 10 million read pairs. Lab assignments are derived automatically from GEO records and publications; they can be wrong. Corrections are welcome through the <a href="{{ '/contact/' | relative_url }}">contact page</a>.</p>
+  <p class="lk-small">Every library was processed in the same way from its first 10 million read pairs. The lab of a study is the last author of its publication, or the GEO contact lab when no publication is linked. Both are taken from public records and can be incomplete. Corrections are welcome through the <a href="{{ '/contact/' | relative_url }}">contact page</a>.</p>
 </section>
 
 <div class="lk lk-wide">
@@ -103,7 +103,7 @@ permalink: /hic-survey/
     <div class="lk-card">
       <h2>Inter-chromosomal share of valid contacts</h2>
       <svg class="lk-hist" id="lk-hist" viewBox="0 0 640 170" role="img" aria-label="Histogram of the inter-chromosomal share, all libraries and the selection"></svg>
-      <p class="lk-small" style="margin:0.3rem 0 0">Grey: all 5,033 libraries. Blue: the current selection. Lower values mean fewer contacts between chromosomes, which usually means less random ligation.</p>
+      <p class="lk-small" style="margin:0.3rem 0 0">Grey: all 5,033 libraries. Blue: the current selection. Dashed line: median of all libraries; red line: median of the selection. Lower values mean fewer contacts between chromosomes, which usually means less random ligation.</p>
     </div>
     <div class="lk-card">
       <h2>Selection, median values</h2>
@@ -149,7 +149,7 @@ permalink: /hic-survey/
     <p>A high inter-chromosomal share is the most common sign of random ligation: fragments that were not close in the nucleus are joined in solution. Some cell types and protocols have a higher share by nature, so the percentile within the same assay is the fairer comparison. A single value does not make a library good or bad for every purpose.</p>
     <h2>How the table was made</h2>
     <p>Libraries were selected from GEO and the Sequence Read Archive. The first 10 million read pairs of each library were aligned to hg19 or mm10 and processed with hicBuildMatrix of <a href="https://github.com/deeptools/HiCExplorer">HiCExplorer</a> at 5 kb. Deeper libraries were not processed in full for this table, so the duplicate share can be lower than at full depth.</p>
-    <p>The lab is the lab that most likely produced the library. It comes from the GEO contact lab, from the GEO contributors together with the publication, from the last author of the publication or from the submitting centre. The detail view of each library names the source of the assignment.</p>
+    <p>The lab of a library is the last author of the publication linked to its study. Without a publication it is the contact lab of the GEO series, then the submitting centre of the SRA record. The lab filter searches the last author and the GEO contact lab, so either name finds a study. The detail view names the source of the lab.</p>
   </section>
 </div>
 
@@ -331,7 +331,7 @@ permalink: /hic-survey/
   }
 
   function hist() {
-    var svg = $('lk-hist'), W = 640, H = 170, L = 34, B = 26, T = 8, bins = 50;
+    var svg = $('lk-hist'), W = 640, H = 170, L = 14, B = 26, T = 8, bins = 50;
     var count = function (list) { var c = new Array(bins).fill(0); list.forEach(function (r) { var v = r.m[4]; if (v != null) { c[Math.min(bins - 1, Math.floor(v / 100 * bins))]++; } }); return c; };
     var ca = count(all), cs = count(rows);
     var maxA = Math.max.apply(null, ca), maxS = Math.max.apply(null, cs.concat([1]));
@@ -344,7 +344,23 @@ permalink: /hic-survey/
     }
     for (var t = 0; t <= 100; t += 20) { var tx = L + t / 100 * (W - L - 6); out.push('<line x1="' + tx + '" x2="' + tx + '" y1="' + (T + ph) + '" y2="' + (T + ph + 4) + '" stroke="var(--muted)"/><text x="' + tx + '" y="' + (H - 8) + '" text-anchor="middle">' + t + ' %</text>'); }
     out.push('<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '" stroke="var(--muted)"/>');
-    out.push('<text x="' + (L - 6) + '" y="' + (T + 10) + '" text-anchor="end">max</text><text x="' + (L - 6) + '" y="' + (T + ph) + '" text-anchor="end">0</text>');
+    var vals = function (list) { return list.map(function (r) { return r.m[4]; }).filter(function (v) { return v != null; }); };
+    var mx = function (v) { return L + v / 100 * (W - L - 6); };
+    var ma = median(vals(all)), ms = rows.length ? median(vals(rows)) : null;
+    out.push('<line x1="' + mx(ma) + '" x2="' + mx(ma) + '" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>');
+    var right = ms != null && ms > ma;
+    // a label goes to the side of its line that faces away from the other median, unless it would leave the plot
+    var label = function (x, y, toRight, text, style) {
+      var w = text.length * 6.2;
+      if (toRight && x + 5 + w > W) { toRight = false; }
+      if (!toRight && x - 5 - w < 0) { toRight = true; }
+      return '<text x="' + (x + (toRight ? 5 : -5)) + '" y="' + y + '" text-anchor="' + (toRight ? 'start' : 'end') + '"' + (style ? ' style="' + style + '"' : '') + '>' + text + '</text>';
+    };
+    out.push(label(mx(ma), T + 10, !right, 'median all ' + ma.toFixed(1) + ' %'));
+    if (ms != null && rows.length < all.length) {
+      out.push('<line x1="' + mx(ms) + '" x2="' + mx(ms) + '" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--accent-2)" stroke-width="2"/>');
+      out.push(label(mx(ms), T + 24, right, 'median selection ' + ms.toFixed(1) + ' %', 'fill:var(--accent-2);font-weight:600'));
+    }
     svg.innerHTML = out.join('');
   }
 
