@@ -12,7 +12,7 @@ Two lectures introducing machine learning for the graduate school.
 
 ## Schedule
 
-| | Date | Room |
-|---|---|---|
-| Lecture 1 | Wednesday, 2026-12-02 | I6, seminar room 76 |
-| Lecture 2 | Wednesday, 2026-12-09 | I6, seminar room 76 |
+| | Date | Time | Room |
+|---|---|---|---|
+| Lecture 1 | Wednesday, 2026-12-02 | 16:00 to 17:30 | I6, seminar room 76 |
+| Lecture 2 | Wednesday, 2026-12-09 | 16:00 to 17:30 | I6, seminar room 76 |
