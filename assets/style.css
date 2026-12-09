@@ -269,3 +269,20 @@ table.stats td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* short notices such as a room change */
 .notice { color: var(--accent-2); font-weight: 700; margin: 0 0 1.25rem; }
+
+/* Research menu: the areas of the research page and the Hi-C library lookup, shown on hover or keyboard focus */
+.nav-dd { position: relative; }
+.nav-dd-menu {
+  display: none; position: absolute; top: 100%; left: -0.9rem; z-index: 20;
+  padding-top: 0.45rem; min-width: 14rem;
+}
+.nav-dd-menu::before {
+  content: ""; position: absolute; inset: 0.45rem 0 0 0; z-index: -1;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.nav-dd-menu a { display: block; padding: 0.4rem 0.9rem; white-space: nowrap; text-shadow: none; }
+.nav-dd-menu a:first-child { margin-top: 0.3rem; }
+.nav-dd-menu a:last-child { margin-bottom: 0.3rem; }
+.nav-dd:hover .nav-dd-menu, .nav-dd:focus-within .nav-dd-menu { display: block; }
+@media (max-width: 40rem) { .nav-dd-menu { left: 0; } }

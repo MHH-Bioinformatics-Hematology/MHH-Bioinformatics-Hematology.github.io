@@ -13,7 +13,16 @@
   <div class="wrap header-inner">
     <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
     <nav aria-label="Pages">
-      <a href="{{ '/research/' | relative_url }}"{% if page.url contains '/research/' %} aria-current="page"{% endif %}>Research</a>
+      <div class="nav-dd">
+        <a href="{{ '/research/' | relative_url }}" aria-haspopup="true"{% if page.url contains '/research/' or page.url contains '/hic-survey/' %} aria-current="page"{% endif %}>Research</a>
+        <div class="nav-dd-menu">
+          <a href="{{ '/research/#chromatin-architecture' | relative_url }}">Chromatin architecture</a>
+          <a href="{{ '/hic-survey/' | relative_url }}">Hi-C library lookup</a>
+          <a href="{{ '/research/#clinical-workflows' | relative_url }}">Clinical workflows</a>
+          <a href="{{ '/research/#agentic-ai' | relative_url }}">Agentic AI to C++</a>
+          <a href="{{ '/research/#galaxy' | relative_url }}">Galaxy</a>
+        </div>
+      </div>
       <a href="{{ '/teaching/' | relative_url }}"{% if page.url contains '/teaching/' %} aria-current="page"{% endif %}>Teaching</a>
       <a href="{{ '/publications/' | relative_url }}"{% if page.url contains '/publications/' %} aria-current="page"{% endif %}>Publications</a>
       <a href="{{ '/contact/' | relative_url }}"{% if page.url contains '/contact/' %} aria-current="page"{% endif %}>Contact</a>

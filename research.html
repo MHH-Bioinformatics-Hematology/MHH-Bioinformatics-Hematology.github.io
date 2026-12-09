@@ -7,7 +7,7 @@ permalink: /research/
     <h1 class="page-title">Research</h1>
 
     <article class="topic">
-      <h3>Chromatin architecture</h3>
+      <h3 id="chromatin-architecture">Chromatin architecture</h3>
       <p>Software for the analysis, visualization, and prediction of 3D genome structure.</p>
 
     <div class="prose">
@@ -419,10 +419,26 @@ permalink: /research/
         expert rewards is visible without any measure: domains appear with increasing rank.
       </figcaption>
     </figure>
+    <h4 class="sub" id="hic-library-lookup">Public Hi-C library lookup: random ligation in public data</h4>
+    <div class="prose">
+      <p>
+        In a Hi-C experiment, fragments should only be ligated when they were close in the nucleus.
+        When nuclei break or ligation happens in solution, fragments are joined at random, mostly between
+        chromosomes. This random ligation adds a background that looks like real contacts.
+      </p>
+      <p>
+        For 4,998 public Hi-C, Micro-C and related libraries of human and mouse from 1,239 studies, all reads
+        were processed in the same way to a full contact matrix. The
+        <a href="{{ '/hic-survey/' | relative_url }}">Hi-C library lookup</a> shows the quality values of every
+        library, above all the inter-chromosomal share, the main sign of random ligation. It can be searched
+        by author, lab, cell type, assay or accession. Further tabs compare the libraries with 16,067 single
+        cells and show which factors explain the differences between studies.
+      </p>
+    </div>
     </article>
 
     <article class="topic">
-      <h3>Clinical workflows</h3>
+      <h3 id="clinical-workflows">Clinical workflows</h3>
       <p>Software for molecular hematology diagnostics and the lab work around it, with the aim of replacing manual steps by reproducible and traceable ones.</p>
 
       <h4 class="sub">SampleSync</h4>
@@ -490,7 +506,7 @@ permalink: /research/
     </article>
 
     <article class="topic">
-      <h3>Agentic AI translations to bare-metal C++</h3>
+      <h3 id="agentic-ai">Agentic AI translations to bare-metal C++</h3>
       <p>
         Much widely used genomics software is written in Java or Python and was never optimized
         for today's data volumes. These projects use agentic AI to translate such tools to
@@ -586,7 +602,7 @@ permalink: /research/
     </article>
 
     <article class="topic">
-      <h3>Galaxy</h3>
+      <h3 id="galaxy">Galaxy</h3>
       <p>
         Contributions to the <a href="https://galaxyproject.org/">Galaxy</a> project: maintained tool
         wrappers and training material of the Galaxy Training Network. A local Galaxy server at MHH
