@@ -3,7 +3,7 @@ title: 'Python Programming for Biomedical Research'
 term: "Winter term 2026/27"
 term_order: 2026.5
 order: 1
-date_text: "from 2026-10-13"
+date_text: "from 13.10.2026"
 program: "HBRS PhD programs"
 topics: [Python]
 links:
@@ -11,9 +11,9 @@ links:
     url: https://elearning.mh-hannover.de/
 ---
 
-<p class="notice">Christmas break: the last lecture is on Tuesday, 2026-12-15, and the last practical
-session on Friday, 2026-12-11. After the break, the lectures start again on Tuesday, 2027-01-12, and the
-practical sessions on Friday, 2027-01-15.</p>
+<p class="notice">Christmas break: the last lecture is on Tuesday, 15.12.2026, and the last practical
+session on Friday, 11.12.2026. After the break, the lectures start again on Tuesday, 12.01.2027, and the
+practical sessions on Friday, 15.01.2027.</p>
 
 Introduction to programming in Python for biomedical research, with a weekly lecture and a
 weekly practical session.
@@ -22,8 +22,8 @@ weekly practical session.
 
 | | First date | Time | Room |
 |---|---|---|---|
-| Lecture | Tuesday, 2026-10-13 | Tuesdays, 17:00 c.t. to 19:00 | Theoretisches Institut 2 (J6), seminar room 70 |
-| Practical session | Friday, 2026-10-16 | Fridays, 16:00 c.t.; from 2026-12-04 16:00 c.t. to 18:00 (90 minutes) | Theoretisches Institut 2 (J6), multimedia room |
+| Lecture | Tuesday, 13.10.2026 | Tuesdays, 17:00 c.t. to 19:00 | Theoretisches Institut 2 (J6), seminar room 70 |
+| Practical session | Friday, 16.10.2026 | Fridays, 16:00 c.t.; from 04.12.2026 16:00 c.t. to 18:00 (90 minutes) | Theoretisches Institut 2 (J6), multimedia room |
 
 ## Material
 
