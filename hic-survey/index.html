@@ -52,16 +52,25 @@ permalink: /hic-survey/
 .lk-notes p, .lk-notes li { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-size: 1rem; }
 .lk-notes table { font-size: 0.92rem; margin: 0.4rem 0 0.8rem; }
 .lk-empty { padding: 1.2rem; color: var(--muted); }
+.lk-tabs { display: flex; gap: 0.3rem; border-bottom: 1px solid var(--line); margin: 0.5rem 0 1rem; flex-wrap: wrap; }
+.lk-tabs button[role="tab"] { border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: transparent; padding: 0.55rem 1rem; font-weight: 600; color: var(--muted); margin-bottom: -1px; }
+.lk-tabs button[role="tab"][aria-selected="true"] { background: var(--surface); border-color: var(--line); color: var(--text); border-bottom: 1px solid var(--surface); }
+.lk-tabs button[role="tab"]:hover { color: var(--text); }
 </style>
 
 <section class="wrap lk-intro">
   <p class="lk-back"><a href="{{ '/' | relative_url }}">&larr; MHH Bioinformatics Hematology</a></p>
   <h1>Public Hi-C library lookup</h1>
-  <p>This page lists quality values for 4,998 public Hi-C, Micro-C and related libraries of human and mouse from 1,239 studies. Search by author, lab, cell type, assay or accession to see how a library compares with all others.</p>
+  <p>This page lists quality values for 4,998 public Hi-C, Micro-C and related libraries of human and mouse from 1,239 studies. Search by author, lab, cell type, assay or accession to see how a library compares with all others. A second tab lists 16,067 single cells from ten public single-cell studies.</p>
   <p class="lk-small">Every library was processed in the same way, from all of its read pairs to the full contact matrix. The lab of a study is the last author of its publication, or the GEO contact lab when no publication is linked. Both are taken from public records and can be incomplete. Corrections are welcome through the <a href="{{ '/contact/' | relative_url }}">contact page</a>.</p>
 </section>
 
 <div class="lk lk-wide">
+  <div class="lk-tabs" role="tablist" aria-label="Data type">
+    <button type="button" role="tab" id="tab-bulk" aria-controls="panel-bulk" aria-selected="true">Bulk libraries</button>
+    <button type="button" role="tab" id="tab-sc" aria-controls="panel-sc" aria-selected="false" tabindex="-1">Single-cell</button>
+  </div>
+  <div role="tabpanel" id="panel-bulk" aria-labelledby="tab-bulk">
   <form class="lk-controls" id="lk-form" role="search" onsubmit="return false">
     <label class="lk-search">Search
       <input id="f-q" type="search" placeholder="Author, lab, cell type, study title, GSE, SRX or PubMed ID" autocomplete="off">
@@ -102,7 +111,7 @@ permalink: /hic-survey/
   <div class="lk-summary">
     <div class="lk-card">
       <h2>Inter-chromosomal share of valid contacts</h2>
-      <svg class="lk-hist" id="lk-hist" viewBox="0 0 640 170" role="img" aria-label="Histogram of the inter-chromosomal share, all libraries and the selection"></svg>
+      <svg class="lk-hist" id="lk-hist" viewBox="0 0 640 190" role="img" aria-label="Histogram of the inter-chromosomal share, all libraries and the selection"></svg>
       <p class="lk-small" style="margin:0.3rem 0 0">Grey: all 4,998 libraries. Blue: the current selection. Dashed line: median of all libraries; red line: median of the selection. Lower values mean fewer contacts between chromosomes, which usually means less random ligation.</p>
     </div>
     <div class="lk-card">
@@ -151,6 +160,65 @@ permalink: /hic-survey/
     <p>Libraries were selected from GEO and the Sequence Read Archive. All read pairs of each library were aligned to hg19 or mm10 with minibwa and processed with hicBuildMatrix of <a href="https://github.com/deeptools/HiCExplorer">HiCExplorer</a> into a contact matrix at 5 kb. The values are the quality report of that run. Libraries whose full run has not finished yet are not listed.</p>
     <p>The lab of a library is the last author of the publication linked to its study. Without a publication it is the contact lab of the GEO series, then the submitting centre of the SRA record. Different spellings of one person, such as Ren B, Bing Ren and Ren lab, are merged by surname and first initial. The lab filter also searches every recorded spelling. The detail view names the source of the lab.</p>
   </section>
+  </div>
+  <div role="tabpanel" id="panel-sc" aria-labelledby="tab-sc" hidden>
+  <form class="lk-controls" role="search" onsubmit="return false">
+    <label class="lk-search">Search
+      <input id="s-q" type="search" placeholder="Lab, method, cell type, paper, GSE or PubMed ID" autocomplete="off">
+    </label>
+    <label>Method
+      <select id="s-me"><option value="">all methods</option></select>
+    </label>
+    <label>Cell type
+      <select id="s-ce"><option value="">all cell types</option></select>
+    </label>
+    <label>Species
+      <select id="s-sp"><option value="">human and mouse</option><option value="human">human</option><option value="mouse">mouse</option></select>
+    </label>
+  </form>
+
+  <div class="lk-bar">
+    <span class="lk-count" id="s-count" aria-live="polite">Loading the single-cell table&hellip;</span>
+    <span><button type="button" id="s-reset">Clear filters</button> <button type="button" id="s-dl">Download cells (TSV)</button></span>
+  </div>
+
+  <div class="lk-summary">
+    <div class="lk-card">
+      <h2>Inter-chromosomal share per cell</h2>
+      <svg class="lk-hist" id="s-hist" viewBox="0 0 640 190" role="img" aria-label="Histogram of the inter-chromosomal share per cell, all cells and the selection"></svg>
+      <p class="lk-small" style="margin:0.3rem 0 0">Grey: all 16,067 cells. Blue: the cells of the current selection. Dashed line: median of all cells; red line: median of the selection. Lower values mean fewer contacts between chromosomes.</p>
+    </div>
+    <div class="lk-card">
+      <h2>Selection</h2>
+      <dl class="lk-stats" id="s-stats"></dl>
+    </div>
+  </div>
+
+  <div class="lk-tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-k="me" scope="col">Method</th>
+          <th data-k="pa" scope="col">Publication</th>
+          <th data-k="lab" scope="col">Lab</th>
+          <th data-k="ce" scope="col">Cell type</th>
+          <th data-k="nc" scope="col" class="num" title="Cells with at least 10,000 contacts">Cells</th>
+          <th data-k="mn" scope="col" class="num" title="Median contacts per cell, higher is better">Contacts per cell</th>
+          <th data-k="mt" scope="col" class="num" title="Median inter-chromosomal share per cell, lower is better">Inter-chrom. %</th>
+          <th data-k="p90" scope="col" class="num" title="10th to 90th percentile of the inter-chromosomal share">P10 to P90</th>
+          <th data-k="hi" scope="col" class="num" title="Cells with more contacts between than within chromosomes, lower is better">Cells above 50 %</th>
+        </tr>
+      </thead>
+      <tbody id="s-body"></tbody>
+    </table>
+  </div>
+
+  <section class="lk-notes">
+    <h2>What the single-cell values mean</h2>
+    <p>Each row is one cell type of one study. The values come from the contact files the authors released, not from a new alignment of the reads. Only cells with at least 10,000 contacts are counted. The inter-chromosomal share is the share of a cell&rsquo;s contacts that join two chromosomes. A cell above 50 % has more such contacts than contacts within chromosomes, which in a single nucleus points to random ligation.</p>
+    <p>The released files were filtered in different ways, for example with short cis contacts removed or one contact per 1 kb bin pair. The detail view of each row names the filtering. Values of different studies are therefore comparable only in their broad level.</p>
+  </section>
+  </div>
 </div>
 
 <script>
@@ -220,6 +288,7 @@ permalink: /hic-survey/
   }
 
   function writeHash() {
+    if (document.body.dataset.lkTab === 'sc') { return; }
     var h = new URLSearchParams();
     [['q', 'f-q'], ['lab', 'f-lab'], ['cell', 'f-cell'], ['assay', 'f-assay'], ['sp', 'f-sp'], ['ma', 'f-ma']].forEach(function (p) { if ($(p[1]).value) { h.set(p[0], $(p[1]).value); } });
     var s = h.toString();
@@ -331,24 +400,24 @@ permalink: /hic-survey/
     hist();
   }
 
-  function hist() {
-    var svg = $('lk-hist'), W = 640, H = 170, L = 14, B = 26, T = 8, bins = 50;
-    var count = function (list) { var c = new Array(bins).fill(0); list.forEach(function (r) { var v = r.m[4]; if (v != null) { c[Math.min(bins - 1, Math.floor(v / 100 * bins))]++; } }); return c; };
-    var ca = count(all), cs = count(rows);
+  // histogram of a share in percent: all values in grey, the selection in blue, medians as lines
+  window.lkDrawHist = function (svg, allVals, selVals, active) {
+    var W = 640, H = 190, L = 14, B = 26, T = 36, bins = 50;
+    var count = function (list) { var c = new Array(bins).fill(0); list.forEach(function (v) { c[Math.min(bins - 1, Math.max(0, Math.floor(v / 100 * bins)))]++; }); return c; };
+    var ca = count(allVals), cs = count(selVals);
     var maxA = Math.max.apply(null, ca), maxS = Math.max.apply(null, cs.concat([1]));
     var bw = (W - L - 6) / bins, ph = H - B - T, out = [];
     // all libraries scaled to their own maximum, the selection to its own: shapes are compared, not counts
     for (var i = 0; i < bins; i++) {
-      var ha = ca[i] / maxA * ph, hs = rows.length ? cs[i] / maxS * ph : 0, x = L + i * bw;
+      var ha = ca[i] / maxA * ph, hs = selVals.length ? cs[i] / maxS * ph : 0, x = L + i * bw;
       out.push('<rect x="' + (x + 0.5).toFixed(1) + '" y="' + (T + ph - ha).toFixed(1) + '" width="' + (bw - 1).toFixed(1) + '" height="' + ha.toFixed(1) + '" fill="var(--line)"/>');
       if (hs > 0) { out.push('<rect x="' + (x + 0.5 + bw * 0.2).toFixed(1) + '" y="' + (T + ph - hs).toFixed(1) + '" width="' + (bw * 0.6 - 1).toFixed(1) + '" height="' + hs.toFixed(1) + '" fill="var(--accent)"><title>' + (i * 2) + ' to ' + (i * 2 + 2) + ' %: ' + cs[i] + ' selected</title></rect>'); }
     }
     for (var t = 0; t <= 100; t += 20) { var tx = L + t / 100 * (W - L - 6); out.push('<line x1="' + tx + '" x2="' + tx + '" y1="' + (T + ph) + '" y2="' + (T + ph + 4) + '" stroke="var(--muted)"/><text x="' + tx + '" y="' + (H - 8) + '" text-anchor="middle">' + t + ' %</text>'); }
     out.push('<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '" stroke="var(--muted)"/>');
-    var vals = function (list) { return list.map(function (r) { return r.m[4]; }).filter(function (v) { return v != null; }); };
     var mx = function (v) { return L + v / 100 * (W - L - 6); };
-    var ma = median(vals(all)), ms = rows.length ? median(vals(rows)) : null;
-    out.push('<line x1="' + mx(ma) + '" x2="' + mx(ma) + '" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>');
+    var ma = median(allVals), ms = selVals.length ? median(selVals) : null;
+    out.push('<line x1="' + mx(ma) + '" x2="' + mx(ma) + '" y1="16" y2="' + (T + ph) + '" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>');
     var right = ms != null && ms > ma;
     // a label goes to the side of its line that faces away from the other median, unless it would leave the plot
     var label = function (x, y, toRight, text, style) {
@@ -357,12 +426,17 @@ permalink: /hic-survey/
       if (!toRight && x - 5 - w < 0) { toRight = true; }
       return '<text x="' + (x + (toRight ? 5 : -5)) + '" y="' + y + '" text-anchor="' + (toRight ? 'start' : 'end') + '"' + (style ? ' style="' + style + '"' : '') + '>' + text + '</text>';
     };
-    out.push(label(mx(ma), T + 10, !right, 'median all ' + ma.toFixed(1) + ' %'));
-    if (ms != null && rows.length < all.length) {
-      out.push('<line x1="' + mx(ms) + '" x2="' + mx(ms) + '" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--accent-2)" stroke-width="2"/>');
-      out.push(label(mx(ms), T + 24, right, 'median selection ' + ms.toFixed(1) + ' %', 'fill:var(--accent-2);font-weight:600'));
+    out.push(label(mx(ma), 12, !right, 'median all ' + ma.toFixed(1) + ' %'));
+    if (ms != null && active) {
+      out.push('<line x1="' + mx(ms) + '" x2="' + mx(ms) + '" y1="32" y2="' + (T + ph) + '" stroke="var(--accent-2)" stroke-width="2"/>');
+      out.push(label(mx(ms), 28, right, 'median selection ' + ms.toFixed(1) + ' %', 'fill:var(--accent-2);font-weight:600'));
     }
     svg.innerHTML = out.join('');
+  };
+
+  function hist() {
+    var vals = function (list) { return list.map(function (r) { return r.m[4]; }).filter(function (v) { return v != null; }); };
+    window.lkDrawHist($('lk-hist'), vals(all), vals(rows), rows.length < all.length);
   }
 
   function download() {
@@ -380,5 +454,150 @@ permalink: /hic-survey/
 
   fetch('{{ "/hic-survey/libraries.json" | relative_url }}').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
     .then(init).catch(function () { $('lk-count').textContent = 'The library table could not be loaded.'; });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
+  var norm = function (s) { return String(s || '').toLowerCase(); };
+  var groups = [], rows = [], allCells = [], sortKey = 'pa', sortDir = 1, open = null, loaded = false;
+
+  // tabs: bulk and single-cell, the active one kept in the address as #tab=single-cell
+  var tabs = [$('tab-bulk'), $('tab-sc')];
+  function show(sc, focus) {
+    tabs.forEach(function (t, i) {
+      var on = (i === 1) === sc;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+      if (on && focus) { t.focus(); }
+    });
+    document.body.dataset.lkTab = sc ? 'sc' : 'bulk';
+    if (sc) {
+      history.replaceState(null, '', '#tab=single-cell');
+      if (!loaded) { load(); }
+    } else if (location.hash.indexOf('tab=single-cell') >= 0) {
+      history.replaceState(null, '', location.pathname);
+    }
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(i === 1, false); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(i === 0, true); }
+    });
+  });
+
+  function median(a) { if (!a.length) { return null; } a = a.slice().sort(function (x, y) { return x - y; }); var h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; }
+  function quant(a, q) { if (!a.length) { return null; } a = a.slice().sort(function (x, y) { return x - y; }); return a[Math.min(a.length - 1, Math.floor(q * a.length))]; }
+
+  function load() {
+    loaded = true;
+    fetch('{{ "/hic-survey/singlecell.json" | relative_url }}').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+      .then(init).catch(function () { $('s-count').textContent = 'The single-cell table could not be loaded.'; });
+  }
+
+  function init(data) {
+    groups = data.groups;
+    groups.forEach(function (g, i) {
+      g.id = i;
+      g.nc = g.t.length; g.mt = median(g.t); g.mn = median(g.n);
+      g.p10 = quant(g.t, 0.1); g.p90 = quant(g.t, 0.9);
+      g.hi = 100 * g.t.filter(function (v) { return v > 50; }).length / g.nc;
+      g._t = norm([g.me, g.pa, g.lab, g.ce, g.sp, g.gse, g.pm, g.ds].join(' | '));
+      allCells = allCells.concat(g.t);
+    });
+    var uniq = function (k) { var s = {}; groups.forEach(function (g) { s[g[k]] = 1; }); return Object.keys(s).sort(); };
+    uniq('me').forEach(function (v) { $('s-me').add(new Option(v, v)); });
+    uniq('ce').forEach(function (v) { $('s-ce').add(new Option(v, v)); });
+    $('s-q').addEventListener('input', apply);
+    ['s-me', 's-ce', 's-sp'].forEach(function (id) { $(id).addEventListener('change', apply); });
+    $('s-reset').addEventListener('click', function () { ['s-q', 's-me', 's-ce', 's-sp'].forEach(function (id) { $(id).value = ''; }); apply(); });
+    $('s-dl').addEventListener('click', download);
+    document.querySelectorAll('#panel-sc th[data-k]').forEach(function (th) {
+      th.tabIndex = 0;
+      var go = function () { var k = th.dataset.k; sortDir = sortKey === k ? -sortDir : 1; sortKey = k; apply(); };
+      th.addEventListener('click', go);
+      th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    apply();
+  }
+
+  function apply() {
+    var terms = norm($('s-q').value).split(/\s+/).filter(Boolean), me = $('s-me').value, ce = $('s-ce').value, sp = $('s-sp').value;
+    rows = groups.filter(function (g) {
+      if (me && g.me !== me) { return false; }
+      if (ce && g.ce !== ce) { return false; }
+      if (sp && g.sp !== sp) { return false; }
+      for (var i = 0; i < terms.length; i++) { if (g._t.indexOf(terms[i]) < 0) { return false; } }
+      return true;
+    });
+    rows.sort(function (a, b) {
+      var x = a[sortKey], y = b[sortKey];
+      if (typeof x === 'number') { return (x - y) * sortDir; }
+      return String(x).localeCompare(String(y), undefined, {numeric: true}) * sortDir || a.y - b.y;
+    });
+    document.querySelectorAll('#panel-sc th[data-k]').forEach(function (th) { th.setAttribute('aria-sort', th.dataset.k === sortKey ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'); });
+    render(); summary();
+  }
+
+  function render() {
+    var html = [];
+    if (!rows.length) { $('s-body').innerHTML = '<tr><td colspan="9" class="lk-empty">No study matches these filters.</td></tr>'; return; }
+    rows.forEach(function (g) {
+      html.push('<tr data-id="' + g.id + '" tabindex="0" aria-expanded="' + (open === g.id) + '"' + (open === g.id ? ' class="lk-open"' : '') + '>' +
+        '<td>' + esc(g.me) + '</td><td>' + esc(g.pa) + '</td><td>' + esc(g.lab) + '</td>' +
+        '<td>' + esc(g.ce) + '<div class="lk-sub">' + esc(g.sp) + '</div></td>' +
+        '<td class="num">' + g.nc.toLocaleString('en-US') + '</td><td class="num">' + Math.round(g.mn).toLocaleString('en-US') + '</td>' +
+        '<td class="num">' + g.mt.toFixed(1) + '</td><td class="num">' + g.p10.toFixed(1) + ' to ' + g.p90.toFixed(1) + '</td>' +
+        '<td class="num">' + g.hi.toFixed(1) + ' %</td></tr>');
+      if (open === g.id) {
+        html.push('<tr class="lk-open"><td colspan="9" class="lk-detail"><div class="lk-detail-grid"><div><h3>Study</h3><dl>' +
+          '<dt>Publication</dt><dd>' + esc(g.pa) + ', <a href="https://pubmed.ncbi.nlm.nih.gov/' + esc(g.pm) + '/" target="_blank" rel="noopener">PubMed ' + esc(g.pm) + '</a></dd>' +
+          '<dt>Data</dt><dd><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=' + esc(g.gse) + '" target="_blank" rel="noopener">' + esc(g.gse) + '</a></dd>' +
+          '<dt>Lab</dt><dd>' + esc(g.lab) + ' <span class="lk-sub">(last author)</span></dd>' +
+          '<dt>Contacts used</dt><dd>' + esc(g.no) + '</dd></dl></div>' +
+          '<div><h3>Cells</h3><dl>' +
+          '<dt>Cells, at least 10,000 contacts</dt><dd>' + g.nc.toLocaleString('en-US') + '</dd>' +
+          '<dt>Contacts per cell, median</dt><dd>' + Math.round(g.mn).toLocaleString('en-US') + ' <span class="lk-sub">(higher is better)</span></dd>' +
+          '<dt>Inter-chromosomal, median</dt><dd>' + g.mt.toFixed(1) + ' % <span class="lk-sub">(lower is better)</span></dd>' +
+          '<dt>10th to 90th percentile</dt><dd>' + g.p10.toFixed(1) + ' to ' + g.p90.toFixed(1) + ' %</dd>' +
+          '<dt>Cells above 50 %</dt><dd>' + g.hi.toFixed(1) + ' % <span class="lk-sub">(lower is better)</span></dd></dl></div></div></td></tr>');
+      }
+    });
+    $('s-body').innerHTML = html.join('');
+  }
+
+  $('s-body').addEventListener('click', function (e) {
+    if (e.target.closest('a') || e.target.closest('.lk-detail')) { return; }
+    var tr = e.target.closest('tr[data-id]'); if (!tr) { return; }
+    var id = +tr.dataset.id; open = open === id ? null : id; render();
+  });
+  $('s-body').addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-id]')) { e.preventDefault(); e.target.click(); }
+  });
+
+  function summary() {
+    var cells = [], labs = {};
+    rows.forEach(function (g) { cells = cells.concat(g.t); labs[g.lab] = 1; });
+    $('s-count').textContent = cells.length.toLocaleString('en-US') + ' of ' + allCells.length.toLocaleString('en-US') + ' cells, ' + rows.length + ' of ' + groups.length + ' study rows, ' + Object.keys(labs).length + ' labs';
+    var m = median(cells), a = median(allCells);
+    var hi = cells.length ? 100 * cells.filter(function (v) { return v > 50; }).length / cells.length : null;
+    var ahi = 100 * allCells.filter(function (v) { return v > 50; }).length / allCells.length;
+    $('s-stats').innerHTML = '<dt>Inter-chromosomal %, median</dt><dd>' + (m == null ? 'n/a' : m.toFixed(1)) + ' <span class="lk-sub">all ' + a.toFixed(1) + '</span></dd>' +
+      '<dt>Cells above 50 %</dt><dd>' + (hi == null ? 'n/a' : hi.toFixed(1) + ' %') + ' <span class="lk-sub">all ' + ahi.toFixed(1) + ' %</span></dd>';
+    window.lkDrawHist($('s-hist'), allCells, cells, cells.length < allCells.length);
+  }
+
+  function download() {
+    var lines = ['method\tpublication\tpubmed\tgse\tlab\tcell_type\tspecies\tcontacts\tinter_chromosomal_pct'];
+    rows.forEach(function (g) { g.t.forEach(function (v, i) { lines.push([g.me, g.pa, g.pm, g.gse, g.lab, g.ce, g.sp, g.n[i], v].join('\t')); }); });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], {type: 'text/tab-separated-values'}));
+    a.download = 'hic_single_cell_lookup.tsv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  if (location.hash.indexOf('tab=single-cell') >= 0) { show(true, false); }
 })();
 </script>
