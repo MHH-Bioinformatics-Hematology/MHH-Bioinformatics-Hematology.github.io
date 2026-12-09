@@ -60,6 +60,9 @@ permalink: /hic-survey/
 @media (max-width: 700px) { .lk-twocol { grid-template-columns: 1fr; } }
 .lk-key { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: 0.25em; vertical-align: -0.05em; }
 .lk-key-a { background: var(--accent); } .lk-key-b { background: var(--accent-2); }
+.lk-refs li { margin-bottom: 0.5rem; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; overflow-wrap: anywhere; }
+.lk-src-search { display: flex; gap: 0.5rem; align-items: center; font-weight: 600; flex: 1 1 18rem; }
+.lk-src-search input { flex: 1; min-width: 0; font: inherit; padding: 0.4rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
 .lk-steps li { margin-bottom: 0.5rem; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
 .lk-notes code { font-size: 0.88em; }
 .lk-tabs { display: flex; gap: 0.3rem; border-bottom: 1px solid var(--line); margin: 0.5rem 0 1rem; flex-wrap: wrap; }
@@ -71,7 +74,7 @@ permalink: /hic-survey/
 <section class="wrap lk-intro">
   <p class="lk-back"><a href="{{ '/' | relative_url }}">&larr; MHH Bioinformatics Hematology</a></p>
   <h1>Public Hi-C library lookup</h1>
-  <p>This page lists quality values for 4,998 public Hi-C, Micro-C and related libraries of human and mouse from 1,239 studies. Search by author, lab, cell type, assay or accession to see how a library compares with all others. A second tab lists 16,067 single cells from ten public single-cell studies. A third tab shows what the differences depend on.</p>
+  <p>This page lists quality values for 4,998 public Hi-C, Micro-C and related libraries of human and mouse from 1,239 studies. Search by author, lab, cell type, assay or accession to see how a library compares with all others. A second tab lists 16,067 single cells from nine public single-cell studies. A third tab shows what the differences depend on, a fourth lists all sources.</p>
   <p class="lk-small">Every library was processed in the same way, from all of its read pairs to the full contact matrix. The lab of a study is the last author of its publication, or the GEO contact lab when no publication is linked. Both are taken from public records and can be incomplete. Corrections are welcome through the <a href="{{ '/contact/' | relative_url }}">contact page</a>.</p>
 </section>
 
@@ -80,6 +83,7 @@ permalink: /hic-survey/
     <button type="button" role="tab" id="tab-bulk" aria-controls="panel-bulk" aria-selected="true">Bulk libraries</button>
     <button type="button" role="tab" id="tab-sc" aria-controls="panel-sc" aria-selected="false" tabindex="-1">Single-cell</button>
     <button type="button" role="tab" id="tab-diff" aria-controls="panel-diff" aria-selected="false" tabindex="-1">What drives the differences</button>
+    <button type="button" role="tab" id="tab-src" aria-controls="panel-src" aria-selected="false" tabindex="-1">Sources</button>
   </div>
   <div role="tabpanel" id="panel-bulk" aria-labelledby="tab-bulk">
   <form class="lk-controls" id="lk-form" role="search" onsubmit="return false">
@@ -275,6 +279,38 @@ permalink: /hic-survey/
 
     <h2>What this means</h2>
     <p id="d-meaning"></p>
+  </section>
+  </div>
+  <div role="tabpanel" id="panel-src" aria-labelledby="tab-src" hidden>
+  <section class="lk-notes" style="margin-top:0">
+    <p>All data on this page are public. Values were computed from the studies listed below with the software listed below.</p>
+
+    <h2>Software</h2>
+    <ul class="lk-refs">
+      <li><b>HiCExplorer 4.0.0</b>, hicBuildMatrix and hicBuildMatrixMicroC. Ram&iacute;rez F et al. High-resolution TADs reveal DNA sequences underlying genome organization in flies. Nat Commun 9, 189 (2018), <a href="https://doi.org/10.1038/s41467-017-02525-w">doi:10.1038/s41467-017-02525-w</a>. Wolff J et al. Galaxy HiCExplorer 3. Nucleic Acids Res 48, W177&ndash;W184 (2020), <a href="https://doi.org/10.1093/nar/gkaa220">doi:10.1093/nar/gkaa220</a>. <a href="https://github.com/deeptools/HiCExplorer">github.com/deeptools/HiCExplorer</a></li>
+      <li><b>minibwa 0.5-r414</b>. Li H, Homer N. Fast genomic read alignment with minibwa. arXiv:2606.15357 (2026), <a href="https://doi.org/10.48550/arXiv.2606.15357">doi:10.48550/arXiv.2606.15357</a>. <a href="https://github.com/lh3/minibwa">github.com/lh3/minibwa</a></li>
+      <li><b>samtools 1.21</b>. Danecek P et al. Twelve years of SAMtools and BCFtools. GigaScience 10, giab008 (2021), <a href="https://doi.org/10.1093/gigascience/giab008">doi:10.1093/gigascience/giab008</a></li>
+      <li><b>SRA Toolkit 3.2.1</b>, fastq-dump. <a href="https://github.com/ncbi/sra-tools">github.com/ncbi/sra-tools</a></li>
+    </ul>
+
+    <h2>Databases</h2>
+    <ul class="lk-refs">
+      <li><b>Gene Expression Omnibus (GEO)</b> and <b>Sequence Read Archive (SRA)</b>, NCBI: library selection, sample records, reads. <a href="https://www.ncbi.nlm.nih.gov/geo/">ncbi.nlm.nih.gov/geo</a>, <a href="https://www.ncbi.nlm.nih.gov/sra">ncbi.nlm.nih.gov/sra</a></li>
+      <li><b>European Nucleotide Archive (ENA)</b>, EMBL-EBI: reads of runs without an SRA copy. <a href="https://www.ebi.ac.uk/ena">ebi.ac.uk/ena</a></li>
+      <li><b>PubMed</b>, NCBI: publications and their last authors. <a href="https://pubmed.ncbi.nlm.nih.gov/">pubmed.ncbi.nlm.nih.gov</a></li>
+      <li><b>Reference genomes</b>: GRCh37/hg19 for human, GRCm38/mm10 for mouse.</li>
+    </ul>
+
+    <h2>Single-cell studies</h2>
+    <div class="lk-tablewrap"><table><thead><tr><th>Publication</th><th>Method</th><th>Lab (last author)</th><th class="num">Cells</th><th>Data</th></tr></thead><tbody id="src-sc"></tbody></table></div>
+
+    <h2>Bulk studies</h2>
+    <div class="lk-bar">
+      <label class="lk-src-search">Search <input id="src-q" type="search" placeholder="Title, lab, GSE, BioProject or PubMed ID" autocomplete="off"></label>
+      <span><span id="src-count" class="lk-sub"></span> <button type="button" id="src-dl">Download list (TSV)</button></span>
+    </div>
+    <div class="lk-tablewrap"><table><thead><tr><th>Study</th><th>Title</th><th>Lab</th><th class="num">Year</th><th class="num">Libraries</th><th>Publication</th></tr></thead><tbody id="src-bulk"></tbody></table></div>
+    <div class="lk-more"><button type="button" id="src-more" hidden>Show more</button></div>
   </section>
   </div>
 </div>
@@ -557,6 +593,81 @@ permalink: /hic-survey/
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
+  var loaded = false, studies = [], rows = [], shown = 100;
+  var getJson = function (u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); };
+  var pubmed = function (pm) {
+    return pm ? String(pm).split(/[;, ]+/).filter(Boolean).map(function (p) { return '<a href="https://pubmed.ncbi.nlm.nih.gov/' + esc(p) + '/" target="_blank" rel="noopener">PMID ' + esc(p) + '</a>'; }).join(', ') : '';
+  };
+  var studyLink = function (s) {
+    var u = s.gse ? 'https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=' + s.gse : 'https://www.ncbi.nlm.nih.gov/bioproject/' + s.st;
+    return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.gse || s.st) + '</a>' + (s.gse ? '<div class="lk-sub">' + esc(s.st) + '</div>' : '');
+  };
+
+  function initSc(sc) {
+    var by = {};
+    sc.groups.forEach(function (g) {
+      var e = by[g.pa] || (by[g.pa] = {pa: g.pa, me: g.me, lab: g.lab, pm: g.pm, gse: g.gse, n: 0, methods: {}});
+      e.n += g.t.length; e.methods[g.me] = 1;
+    });
+    $('src-sc').innerHTML = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.pa.localeCompare(b.pa); }).map(function (e) {
+      return '<tr><td>' + esc(e.pa) + '<div class="lk-sub">' + pubmed(e.pm) + '</div></td><td>' + esc(Object.keys(e.methods).join('; ')) + '</td><td>' + esc(e.lab) + '</td>' +
+        '<td class="num">' + e.n.toLocaleString('en-US') + '</td><td><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=' + esc(e.gse) + '" target="_blank" rel="noopener">' + esc(e.gse) + '</a></td></tr>';
+    }).join('');
+  }
+
+  function initBulk(data) {
+    var by = {};
+    data.libraries.forEach(function (r) {
+      var s = by[r.st] || (by[r.st] = {st: r.st, gse: r.gse, ti: r.ti, lab: r.lab, y: r.y, pm: r.pm, n: 0});
+      s.n += 1;
+      if (!s.ti && r.ti) { s.ti = r.ti; }
+      if (!s.lab && r.lab) { s.lab = r.lab; }
+      if (r.y < s.y) { s.y = r.y; }
+    });
+    studies = Object.keys(by).map(function (k) { var s = by[k]; s._t = [s.st, s.gse, s.ti, s.lab, s.pm].join(' | ').toLowerCase(); return s; });
+    studies.sort(function (a, b) { return b.y - a.y || a.st.localeCompare(b.st); });
+    $('src-q').addEventListener('input', apply);
+    $('src-more').addEventListener('click', function () { shown += 100; render(); });
+    $('src-dl').addEventListener('click', download);
+    apply();
+  }
+
+  function apply() {
+    var terms = $('src-q').value.toLowerCase().split(/\s+/).filter(Boolean);
+    rows = studies.filter(function (s) { return terms.every(function (t) { return s._t.indexOf(t) >= 0; }); });
+    shown = 100; render();
+  }
+
+  function render() {
+    $('src-count').textContent = rows.length.toLocaleString('en-US') + ' of ' + studies.length.toLocaleString('en-US') + ' studies';
+    $('src-bulk').innerHTML = rows.slice(0, shown).map(function (s) {
+      return '<tr><td>' + studyLink(s) + '</td><td>' + esc(s.ti) + '</td><td>' + esc(s.lab) + '</td><td class="num">' + esc(s.y) + '</td><td class="num">' + s.n + '</td><td>' + pubmed(s.pm) + '</td></tr>';
+    }).join('');
+    $('src-more').hidden = rows.length <= shown;
+    $('src-more').textContent = 'Show ' + Math.min(100, rows.length - shown) + ' more';
+  }
+
+  function download() {
+    var clean = function (v) { return String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' '); };
+    var lines = ['study\tgse\ttitle\tlab\tyear\tlibraries\tpubmed'].concat(rows.map(function (s) { return [s.st, s.gse, s.ti, s.lab, s.y, s.n, s.pm].map(clean).join('\t'); }));
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], {type: 'text/tab-separated-values'}));
+    a.download = 'hic_lookup_sources.tsv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  window.lkLoadSources = function () {
+    if (loaded) { return; }
+    loaded = true;
+    getJson('{{ "/hic-survey/singlecell.json" | relative_url }}').then(initSc).catch(function () {});
+    getJson('{{ "/hic-survey/libraries.json" | relative_url }}').then(initBulk).catch(function () { $('src-count').textContent = 'The study list could not be loaded.'; });
+  };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
   var pct = function (v) { return Math.round(v * 100) + ' %'; };
   var loaded = false;
   var W = 640, LW = 190, R = 14;                   // chart width, label column, right margin
@@ -704,7 +815,7 @@ permalink: /hic-survey/
   var groups = [], rows = [], allCells = [], sortKey = 'pa', sortDir = 1, open = null, loaded = false;
 
   // tabs: bulk, single-cell and differences; the active one is kept in the address (#tab=...)
-  var tabs = [$('tab-bulk'), $('tab-sc'), $('tab-diff')], HASH = ['', 'tab=single-cell', 'tab=differences'], NAME = ['bulk', 'sc', 'diff'];
+  var tabs = [$('tab-bulk'), $('tab-sc'), $('tab-diff'), $('tab-src')], HASH = ['', 'tab=single-cell', 'tab=differences', 'tab=sources'], NAME = ['bulk', 'sc', 'diff', 'src'];
   function show(idx, focus) {
     tabs.forEach(function (t, i) {
       var on = i === idx;
@@ -721,6 +832,7 @@ permalink: /hic-survey/
     }
     if (idx === 1 && !loaded) { load(); }
     if (idx === 2) { window.lkLoadDiff(); }
+    if (idx === 3) { window.lkLoadSources(); }
   }
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { show(i, false); });
@@ -841,5 +953,6 @@ permalink: /hic-survey/
 
   if (location.hash.indexOf('tab=single-cell') >= 0) { show(1, false); }
   if (location.hash.indexOf('tab=differences') >= 0) { show(2, false); }
+  if (location.hash.indexOf('tab=sources') >= 0) { show(3, false); }
 })();
 </script>
