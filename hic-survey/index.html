@@ -1,6 +1,6 @@
 ---
 title: Public Hi-C library lookup
-description: Quality values of 5,033 public Hi-C, Micro-C and related libraries, searchable by author, lab, cell type and assay.
+description: Quality values of 4,998 public Hi-C, Micro-C and related libraries, searchable by author, lab, cell type and assay.
 permalink: /hic-survey/
 ---
 <style>
@@ -57,8 +57,8 @@ permalink: /hic-survey/
 <section class="wrap lk-intro">
   <p class="lk-back"><a href="{{ '/' | relative_url }}">&larr; MHH Bioinformatics Hematology</a></p>
   <h1>Public Hi-C library lookup</h1>
-  <p>This page lists quality values for 5,033 public Hi-C, Micro-C and related libraries of human and mouse from 1,241 studies. Search by author, lab, cell type, assay or accession to see how a library compares with all others.</p>
-  <p class="lk-small">Every library was processed in the same way from its first 10 million read pairs. The lab of a study is the last author of its publication, or the GEO contact lab when no publication is linked. Both are taken from public records and can be incomplete. Corrections are welcome through the <a href="{{ '/contact/' | relative_url }}">contact page</a>.</p>
+  <p>This page lists quality values for 4,998 public Hi-C, Micro-C and related libraries of human and mouse from 1,239 studies. Search by author, lab, cell type, assay or accession to see how a library compares with all others.</p>
+  <p class="lk-small">Every library was processed in the same way, from all of its read pairs to the full contact matrix. The lab of a study is the last author of its publication, or the GEO contact lab when no publication is linked. Both are taken from public records and can be incomplete. Corrections are welcome through the <a href="{{ '/contact/' | relative_url }}">contact page</a>.</p>
 </section>
 
 <div class="lk lk-wide">
@@ -103,7 +103,7 @@ permalink: /hic-survey/
     <div class="lk-card">
       <h2>Inter-chromosomal share of valid contacts</h2>
       <svg class="lk-hist" id="lk-hist" viewBox="0 0 640 170" role="img" aria-label="Histogram of the inter-chromosomal share, all libraries and the selection"></svg>
-      <p class="lk-small" style="margin:0.3rem 0 0">Grey: all 5,033 libraries. Blue: the current selection. Dashed line: median of all libraries; red line: median of the selection. Lower values mean fewer contacts between chromosomes, which usually means less random ligation.</p>
+      <p class="lk-small" style="margin:0.3rem 0 0">Grey: all 4,998 libraries. Blue: the current selection. Dashed line: median of all libraries; red line: median of the selection. Lower values mean fewer contacts between chromosomes, which usually means less random ligation.</p>
     </div>
     <div class="lk-card">
       <h2>Selection, median values</h2>
@@ -148,8 +148,8 @@ permalink: /hic-survey/
     </table>
     <p>A high inter-chromosomal share is the most common sign of random ligation: fragments that were not close in the nucleus are joined in solution. Some cell types and protocols have a higher share by nature, so the percentile within the same assay is the fairer comparison. A single value does not make a library good or bad for every purpose.</p>
     <h2>How the table was made</h2>
-    <p>Libraries were selected from GEO and the Sequence Read Archive. The first 10 million read pairs of each library were aligned to hg19 or mm10 and processed with hicBuildMatrix of <a href="https://github.com/deeptools/HiCExplorer">HiCExplorer</a> at 5 kb. Deeper libraries were not processed in full for this table, so the duplicate share can be lower than at full depth.</p>
-    <p>The lab of a library is the last author of the publication linked to its study. Without a publication it is the contact lab of the GEO series, then the submitting centre of the SRA record. The lab filter searches the last author and the GEO contact lab, so either name finds a study. The detail view names the source of the lab.</p>
+    <p>Libraries were selected from GEO and the Sequence Read Archive. All read pairs of each library were aligned to hg19 or mm10 with minibwa and processed with hicBuildMatrix of <a href="https://github.com/deeptools/HiCExplorer">HiCExplorer</a> into a contact matrix at 5 kb. The values are the quality report of that run. Libraries whose full run has not finished yet are not listed.</p>
+    <p>The lab of a library is the last author of the publication linked to its study. Without a publication it is the contact lab of the GEO series, then the submitting centre of the SRA record. Different spellings of one person, such as Ren B, Bing Ren and Ren lab, are merged by surname and first initial. The lab filter also searches every recorded spelling. The detail view names the source of the lab.</p>
   </section>
 </div>
 
@@ -184,7 +184,7 @@ permalink: /hic-survey/
     all = data.libraries;
     all.forEach(function (r) {
       r._t = norm([r.x, r.st, r.gse, r.gsm, r.lab, r.inst, r.geolab, r.last, (r.au || []).join(' '), r.ce, r.sn, r.as, r.en, r.ti, r.et, r.pm, r.sp, r.ma].join(' | '));
-      r._lab = norm(r.lab + ' | ' + r.geolab + ' | ' + r.last);
+      r._lab = norm([r.lab, r.geolab, r.last].concat(r.lab_aka || []).join(' | '));
       r._cell = norm(r.ce + ' | ' + r.sn);
     });
     fill($('f-assay'), uniqueSorted('as'));
@@ -290,6 +290,7 @@ permalink: /hic-survey/
       '<dt>Assigned from</dt><dd>' + esc(r.ev || 'n/a') + '</dd>' +
       '<dt>GEO contact lab</dt><dd>' + esc(r.geolab || 'n/a') + '</dd>' +
       '<dt>Last author</dt><dd>' + esc(r.last || 'n/a') + '</dd>' +
+      ((r.lab_aka && r.lab_aka.length) ? '<dt>Lab also written as</dt><dd>' + esc(r.lab_aka.join('; ')) + '</dd>' : '') +
       '<dt>GEO contributors</dt><dd>' + authors + '</dd>' +
       '<dt>Institution</dt><dd>' + esc(r.inst || 'n/a') + '</dd></dl></div>' +
       '<div><h3>Sample</h3><dl>' +
@@ -299,8 +300,8 @@ permalink: /hic-survey/
       '<dt>Source</dt><dd>' + esc(r.sn || 'n/a') + '</dd>' +
       '<dt>Species, material</dt><dd>' + esc(r.sp) + ', ' + esc(r.ma) + '</dd>' +
       '<dt>Assay, enzyme</dt><dd>' + esc(r.as) + ', ' + esc(String(r.en).replace(/_/g, '/')) + '</dd>' +
-      '<dt>Read pairs in total</dt><dd>' + (r.n ? r.n.toLocaleString('en-US') : 'n/a') + '</dd></dl></div>' +
-      '<div><h3>Quality, first 10 million read pairs</h3><dl>' + m +
+      '<dt>Read pairs</dt><dd>' + (r.n ? r.n.toLocaleString('en-US') : 'n/a') + '</dd></dl></div>' +
+      '<div><h3>Quality, full-depth matrix</h3><dl>' + m +
       '<dt>Percentile, all</dt><dd>' + (r.pa == null ? 'n/a' : r.pa) + ' <span class="lk-sub">(inter-chromosomal share, lower is better)</span></dd>' +
       '<dt>Percentile, same assay</dt><dd>' + (r.pc == null ? 'n/a' : r.pc) + ' <span class="lk-sub">(lower is better)</span></dd></dl></div>' +
       '</div></td></tr>';
