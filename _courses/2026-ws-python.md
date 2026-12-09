@@ -11,8 +11,9 @@ links:
     url: https://elearning.mh-hannover.de/
 ---
 
-<p class="notice">Room change on Friday, 2026-11-06: the practical session takes place in Kurslabor L 29 (H0 4080),
-in the same building (J6) on the first floor, instead of the multimedia room.</p>
+<p class="notice">Christmas break: the last lecture is on Tuesday, 2026-12-15, and the last practical
+session on Friday, 2026-12-11. After the break, the lectures start again on Tuesday, 2027-01-12, and the
+practical sessions on Friday, 2027-01-15.</p>
 
 Introduction to programming in Python for biomedical research, with a weekly lecture and a
 weekly practical session.
@@ -22,11 +23,7 @@ weekly practical session.
 | | First date | Time | Room |
 |---|---|---|---|
 | Lecture | Tuesday, 2026-10-13 | Tuesdays, 17:00 c.t. to 19:00 | Theoretisches Institut 2 (J6), seminar room 70 |
-| Practical session | Friday, 2026-10-16 | Fridays, 16:00 c.t. | Theoretisches Institut 2 (J6), multimedia room |
-
-Christmas break: the last lecture before the break is on Tuesday, 2026-12-15, and the last
-practical session on Friday, 2026-12-11. The lectures continue on Tuesday, 2027-01-05, and the
-practical sessions on Friday, 2027-01-08.
+| Practical session | Friday, 2026-10-16 | Fridays, 16:00 c.t.; from 2026-12-04 16:00 c.t. to 18:00 (90 minutes) | Theoretisches Institut 2 (J6), multimedia room |
 
 ## Material
 
