@@ -53,6 +53,8 @@ permalink: /hic-survey/
 .lk-notes p, .lk-notes li { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-size: 1rem; }
 .lk-notes table { font-size: 0.92rem; margin: 0.4rem 0 0.8rem; }
 .lk-empty { padding: 1.2rem; color: var(--muted); }
+.lk-steps li { margin-bottom: 0.5rem; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+.lk-notes code { font-size: 0.88em; }
 .lk-tabs { display: flex; gap: 0.3rem; border-bottom: 1px solid var(--line); margin: 0.5rem 0 1rem; flex-wrap: wrap; }
 .lk-tabs button[role="tab"] { border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: transparent; padding: 0.55rem 1rem; font-weight: 600; color: var(--muted); margin-bottom: -1px; }
 .lk-tabs button[role="tab"][aria-selected="true"] { background: var(--surface); border-color: var(--line); color: var(--text); border-bottom: 1px solid var(--surface); }
@@ -149,8 +151,8 @@ permalink: /hic-survey/
       <thead><tr><th>Value</th><th>Meaning</th><th>Better</th></tr></thead>
       <tbody>
         <tr><td>Mappable</td><td>read pairs with both mates aligned at mapping quality 30 or more</td><td>higher</td></tr>
-        <tr><td>Same fragment</td><td>pairs inside one restriction fragment (dangling ends, self-ligations)</td><td>lower</td></tr>
-        <tr><td>Duplicated</td><td>pairs that repeat an earlier pair at both positions</td><td>lower</td></tr>
+        <tr><td>Same fragment</td><td>inward-facing pairs closer than 1 kb with no restriction site between them, share of mappable pairs</td><td>lower</td></tr>
+        <tr><td>Duplicated</td><td>pairs that repeat an earlier pair at both positions, share of mappable pairs</td><td>lower</td></tr>
         <tr><td>Valid</td><td>contacts kept for the matrix, as a share of all read pairs</td><td>higher</td></tr>
         <tr><td>Inter-chromosomal</td><td>share of valid contacts between two chromosomes</td><td>lower</td></tr>
         <tr><td>Short range</td><td>share of valid contacts on one chromosome closer than 20 kb</td><td>depends on the assay</td></tr>
@@ -159,7 +161,15 @@ permalink: /hic-survey/
     </table>
     <p>A high inter-chromosomal share is the most common sign of random ligation: fragments that were not close in the nucleus are joined in solution. Some cell types and protocols have a higher share by nature, so the percentile within the same assay is the fairer comparison. A single value does not make a library good or bad for every purpose.</p>
     <h2>How the table was made</h2>
-    <p>Libraries were selected from GEO and the Sequence Read Archive. All read pairs of each library were aligned to hg19 or mm10 with minibwa and processed with hicBuildMatrix of <a href="https://github.com/deeptools/HiCExplorer">HiCExplorer</a> into a contact matrix at 5 kb. The values are the quality report of that run. Libraries whose full run has not finished yet are not listed.</p>
+    <ol class="lk-steps">
+      <li><b>Selection.</b> Hi-C, Micro-C and related libraries of human and mouse were collected from GEO and the Sequence Read Archive (SRA). All sequencing runs of one SRA experiment were combined into one library.</li>
+      <li><b>Reads.</b> The SRA files were taken from the NCBI cloud copy, or the FASTQ files from ENA when no SRA copy existed. They were converted with fastq-dump 3.2.1 (<code>--split-spot --skip-technical</code>). Reads were not trimmed; adapter and quality trimming were not applied.</li>
+      <li><b>Alignment.</b> Each mate was aligned on its own with minibwa 0.5-r414 (<code>minibwa map --hic -Y</code>) to hg19 for human (2,640 libraries) or mm10 for mouse (2,358 libraries). samtools 1.21 converted the output to BAM.</li>
+      <li><b>Matrix.</b> HiCExplorer 4.0.0 built one contact matrix per library at 5 kb with a minimum mapping quality of 30 for both mates. Libraries with a known restriction enzyme (2,646) used hicBuildMatrix with the restriction sites of the genome: DpnII or MboI (GATC, 1,378 libraries), Arima (GATC and GANTC, 843), HindIII (AAGCTT, 411), NcoI (CCATGG, 8) and DdeI (CTNAG, 6). Micro-C, MNase, DNase and libraries without a stated enzyme (2,352) used hicBuildMatrixMicroC, which works without restriction sites.</li>
+      <li><b>Filters.</b> Pairs with an unmapped, multi-mapping or low-quality mate were removed, as were duplicates with both mates at the same positions. Inward-facing pairs closer than 1 kb count as same fragment when no restriction site lies between them and as self-ligation otherwise. Reads that start with the overhang of the enzyme count as dangling ends. Outward-facing pairs closer than 25 kb without a restriction site between them count as self circles; without restriction sites this applies to all such pairs. The remaining pairs are valid contacts.</li>
+      <li><b>Values.</b> Mappable and valid contacts are shares of all read pairs. Same fragment and duplicates are shares of the mappable pairs. Inter-chromosomal, short-range (below 20 kb) and long-range contacts are shares of the valid contacts.</li>
+    </ol>
+    <p>The values are the quality report of this run. Libraries whose full run has not finished yet are not listed. The 4,998 matrices take 954 GB.</p>
     <p>The lab of a library is the last author of the publication linked to its study. Without a publication it is the contact lab of the GEO series, then the submitting centre of the SRA record. Different spellings of one person, such as Ren B, Bing Ren and Ren lab, are merged by surname and first initial. The lab filter also searches every recorded spelling. The detail view names the source of the lab.</p>
     <h2>Comparison with single cells</h2>
     <p>Libraries of a cell type that also has single-cell data show the median of those single cells. A library matches when its cell type, sample source or title names the same cell line, with the same species. Cells derived or differentiated from a line, such as neurons from embryonic stem cells, do not match. Line names with a second meaning, such as E14 for embryonic day 14, count only in the cell type fields.</p>
