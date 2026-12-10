@@ -8,6 +8,10 @@ baseurl: ""
 email_user_reversed: "mihcaoj.fflow"
 email_domain_reversed: "ed.revonnah-hm"
 
+# Google Analytics 4 measurement ID (G-...). Loaded only after a visitor accepts in the consent
+# banner (_includes/analytics.html); empty = no banner, no analytics.
+google_analytics: ""
+
 # Every file in _courses/ becomes a page under /teaching/<file-name>/
 collections:
   courses:

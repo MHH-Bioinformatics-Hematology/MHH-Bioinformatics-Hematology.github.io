@@ -1,0 +1,61 @@
+{% if site.google_analytics and site.google_analytics != "" %}
+<div class="consent" id="consent" role="region" aria-label="Consent to visitor statistics" hidden>
+  <div class="wrap consent-inner">
+    <p>May this website count page visits and the countries visitors come from with Google Analytics? Google would then set cookies and receive your IP address and browser data, possibly in the USA. Nothing is sent to Google unless you agree, and you can change your choice at any time under &ldquo;Cookie settings&rdquo; at the bottom of every page. <a href="{{ '/privacy/' | relative_url }}#analytics">Details</a></p>
+    <div class="consent-buttons">
+      <button type="button" id="consent-no">Decline</button>
+      <button type="button" id="consent-yes">Accept</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  // Google Analytics 4, loaded only after consent. Without consent no request goes to Google and no
+  // cookie is set; the choice itself is kept in localStorage for 12 months.
+  var ID = '{{ site.google_analytics }}', KEY = 'mhh-analytics-consent', YEAR = 365 * 24 * 3600 * 1000;
+  var box = document.getElementById('consent');
+  function read() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+      return v && Date.now() - v.t < YEAR ? v.ok : null;
+    } catch (e) { return null; }
+  }
+  function save(ok) { try { localStorage.setItem(KEY, JSON.stringify({ok: ok, t: Date.now()})); } catch (e) {} }
+  function load() {
+    if (window.gtag) { return; }
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    // page views and countries only: no Google signals, no advertising features
+    window.gtag('config', ID, {anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false});
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ID);
+    document.head.appendChild(s);
+  }
+  function dropCookies() {
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (/^_ga/.test(name)) {
+        [location.hostname, '.' + location.hostname].forEach(function (d) {
+          document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + d;
+        });
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+      }
+    });
+  }
+  document.getElementById('consent-yes').addEventListener('click', function () { save(true); box.hidden = true; load(); });
+  document.getElementById('consent-no').addEventListener('click', function () {
+    var had = !!window.gtag;
+    save(false); box.hidden = true; dropCookies();
+    if (had) { location.reload(); }  // the loaded script stops only with a new page
+  });
+  document.querySelectorAll('.consent-open').forEach(function (b) {
+    b.addEventListener('click', function () { box.hidden = false; document.getElementById('consent-no').focus(); });
+  });
+  var ok = read();
+  if (ok === true) { load(); } else if (ok === null) { box.hidden = false; }
+})();
+</script>
+{% endif %}
