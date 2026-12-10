@@ -287,12 +287,3 @@ table.stats td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .nav-dd:hover .nav-dd-menu, .nav-dd:focus-within .nav-dd-menu { display: block; }
 @media (max-width: 40rem) { .nav-dd-menu { left: 0; } }
 
-/* consent banner for visitor statistics (_includes/analytics.html) */
-.consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(20, 32, 46, 0.08); }
-.consent[hidden] { display: none; }
-.consent-inner { display: flex; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding-top: 0.9rem; padding-bottom: 0.9rem; }
-.consent-inner p { margin: 0; flex: 1 1 30rem; min-width: 0; font-size: 0.95rem; color: var(--text); }
-.consent-buttons { display: flex; gap: 0.6rem; flex: 0 0 auto; }
-.consent-buttons button { font: inherit; font-weight: 600; padding: 0.5rem 1.2rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-.consent-buttons button:hover { opacity: 0.85; }
-footer .consent-open { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }

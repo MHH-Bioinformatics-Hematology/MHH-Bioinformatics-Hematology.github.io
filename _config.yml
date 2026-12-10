@@ -8,9 +8,9 @@ baseurl: ""
 email_user_reversed: "mihcaoj.fflow"
 email_domain_reversed: "ed.revonnah-hm"
 
-# Google Analytics 4 measurement ID (G-...). Loaded only after a visitor accepts in the consent
-# banner (_includes/analytics.html); empty = no banner, no analytics.
-google_analytics: ""
+# GoatCounter site code (the part before .goatcounter.com): page views and visitor countries,
+# no cookies, no consent banner (_includes/analytics.html); empty = no statistics.
+goatcounter: ""
 
 # Every file in _courses/ becomes a page under /teaching/<file-name>/
 collections:
