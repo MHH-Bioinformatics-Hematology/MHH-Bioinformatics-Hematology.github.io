@@ -10,7 +10,7 @@ email_domain_reversed: "ed.revonnah-hm"
 
 # GoatCounter site code (the part before .goatcounter.com): page views and visitor countries,
 # no cookies, no consent banner (_includes/analytics.html); empty = no statistics.
-goatcounter: ""
+goatcounter: "mhh-bioinformatics-hematology"
 
 # Every file in _courses/ becomes a page under /teaching/<file-name>/
 collections:
