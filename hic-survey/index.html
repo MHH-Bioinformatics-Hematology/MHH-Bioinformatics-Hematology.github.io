@@ -140,7 +140,7 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
     <div class="lk-card">
       <h2>Inter-chromosomal share of valid contacts</h2>
       <svg class="lk-hist" id="lk-hist" viewBox="0 0 640 206" role="img" aria-label="Histogram of the inter-chromosomal share, all libraries and the selection"></svg>
-      <p class="lk-small" style="margin:0.3rem 0 0">Grey: all 4,998 libraries. Blue: the current selection. Dashed line: median of all libraries; red line: median of the selection; dotted line: median of single cells of the same cell type, when the selection has one. Lower values mean fewer contacts between chromosomes, which usually means less random ligation.</p>
+      <p class="lk-small" style="margin:0.3rem 0 0">Grey: all 4,998 libraries. Blue: the current selection. Dashed line: median of all libraries; red line: median of the selection; dotted line: median of single cells, of the same cell type when the selection has exactly one, otherwise of all 16,067 cells. Lower values mean fewer contacts between chromosomes, which usually means less random ligation.</p>
     </div>
     <div class="lk-card">
       <h2>Selection, median values</h2>
@@ -185,14 +185,14 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
         <tr><td>Long range</td><td>share of valid contacts on one chromosome 20 kb or more apart</td><td>higher</td></tr>
         <tr><td>chrM with nuclear DNA</td><td>share of valid contacts between the mitochondrial genome and a nuclear chromosome</td><td>lower</td></tr>
         <tr><td>chrM with chrM</td><td>share of valid contacts with both mates on the mitochondrial genome; formed inside mitochondria, grows with their DNA content</td><td>no direction</td></tr>
-        <tr><td>chrM contacts reaching nuclear DNA</td><td>share of all chrM contacts whose other mate is nuclear, shown from 100 chrM contacts on; independent of the mitochondrial DNA content</td><td>lower</td></tr>
+        <tr><td>chrM contacts reaching nuclear DNA</td><td>share of all chrM contacts whose other mate is nuclear, shown from 100 chrM contacts on; normalised for the size and copy number of the mitochondrial genome, 100&nbsp;% if all ligation were random</td><td>lower</td></tr>
         <tr><td>One mate unmapped</td><td>read pairs with one mate not aligned, share of all read pairs</td><td>lower</td></tr>
         <tr><td>One mate not unique</td><td>read pairs with one mate aligned to several places, share of all read pairs</td><td>lower</td></tr>
         <tr><td>Low mapping quality</td><td>read pairs with a mate below mapping quality 30, share of all read pairs</td><td>lower</td></tr>
         <tr><td>Inward, outward, left, right</td><td>orientation of the two mates of valid contacts within one chromosome, each a share of all valid contacts</td><td>about equal; an excess of inward or outward pairs points to undigested or self-ligated fragments</td></tr>
       </tbody>
     </table>
-    <p>A high inter-chromosomal share is the most common sign of random ligation: fragments that were not close in the nucleus are joined in solution. Contacts between mitochondrial and nuclear DNA are a second sign: the two DNAs lie in different compartments and can only be joined after both are released. Contacts within the mitochondrial genome form inside intact mitochondria and grow with their number, which is very high in oocytes. The share of chrM contacts that reach nuclear DNA does not depend on that number and rises with the inter-chromosomal share. Some cell types and protocols have a higher share by nature, so the percentile within the same assay is the fairer comparison. A single value does not make a library good or bad for every purpose.</p>
+    <p>A high inter-chromosomal share is the most common sign of random ligation: fragments that were not close in the nucleus are joined in solution. Contacts between mitochondrial and nuclear DNA are a second sign: the two DNAs lie in different compartments and can only be joined after both are released. Contacts within the mitochondrial genome form inside intact mitochondria and grow with their number, which is very high in oocytes. How many chrM contacts a library has depends on the length of the mitochondrial genome (16.5 kb) times its copy number, so the share of chrM with nuclear DNA among all contacts is only comparable between libraries after this is taken into account. The share of chrM contacts that reach nuclear DNA does that: it equals the observed chrM&ndash;nuclear contacts divided by the number fully random ligation would give for the library's amount of chrM, up to a constant. It is near 0 when nuclei and mitochondria stayed intact and near 100&nbsp;% when all ligation was random, and it rises with the inter-chromosomal share (Spearman 0.42, against 0.21 for the unnormalised share). Some cell types and protocols have a higher share by nature, so the percentile within the same assay is the fairer comparison. A single value does not make a library good or bad for every purpose.</p>
     <h2>How the table was made</h2>
     <ol class="lk-steps">
       <li><b>Selection.</b> Hi-C, Micro-C and related libraries of human and mouse were collected from GEO and the Sequence Read Archive (SRA). All sequencing runs of one SRA experiment were combined into one library.</li>
@@ -384,12 +384,14 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
   }
 
   var SC = {};  // single-cell cells per cell type, from the single-cell tab
+  var SC_ALL = [];  // every single cell, for the median line when no cell type is selected
   function initSingleCell(sc) {
     (sc ? sc.groups : []).forEach(function (g) {
       var e = SC[g.bt] || (SC[g.bt] = {cells: [], studies: {}});
       e.cells = e.cells.concat(g.t); e.studies[g.pa] = 1;
     });
     Object.keys(SC).forEach(function (k) { SC[k].median = median(SC[k].cells); SC[k].nStudies = Object.keys(SC[k].studies).length; });
+    (sc ? sc.groups : []).forEach(function (g) { SC_ALL = SC_ALL.concat(g.t); });
   }
 
   function init(data) {
@@ -560,7 +562,7 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
 
   function scStat() {
     var s = scSelection();
-    if (!s.cells.length) { return '<dt>Single cells, same cell types</dt><dd><span class="lk-sub">none</span></dd>'; }
+    if (!s.cells.length) { return SC_ALL.length ? '<dt>Single cells, all</dt><dd>' + median(SC_ALL).toFixed(1) + ' <span class="lk-sub">' + SC_ALL.length.toLocaleString('en-US') + ' cells; none of the selected cell types</span></dd>' : ''; }
     var name = s.types.length <= 3 ? s.types.join(', ') : s.types.length + ' cell types';
     return '<dt>Single cells, ' + esc(name) + '</dt><dd>' + median(s.cells).toFixed(1) + ' <span class="lk-sub">' + s.cells.length.toLocaleString('en-US') + ' cells</span></dd>';
   }
@@ -672,7 +674,8 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
     scatter();
     var vals = function (list) { return list.map(function (r) { return r.m[4]; }).filter(function (v) { return v != null; }); };
     var s = scSelection(), active = rows.length < all.length;
-    var extra = active && s.types.length === 1 ? {v: median(s.cells), label: 'single cells ' + s.types[0] + ' ' + median(s.cells).toFixed(1) + ' %'} : null;
+    var extra = active && s.types.length === 1 ? {v: median(s.cells), label: 'single cells ' + s.types[0] + ' ' + median(s.cells).toFixed(1) + ' %'}
+      : SC_ALL.length ? {v: median(SC_ALL), label: 'single cells, all ' + median(SC_ALL).toFixed(1) + ' %'} : null;
     window.lkDrawHist($('lk-hist'), vals(all), vals(rows), active, extra);
   }
 
