@@ -75,6 +75,10 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
 .lk-tabs button[role="tab"] { border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: transparent; padding: 0.55rem 1rem; font-weight: 600; color: var(--muted); margin-bottom: -1px; }
 .lk-tabs button[role="tab"][aria-selected="true"] { background: var(--surface); border-color: var(--line); color: var(--text); border-bottom: 1px solid var(--surface); }
 .lk-tabs button[role="tab"]:hover { color: var(--text); }
+.lk-qc { margin: 0 0 1rem; }
+.lk-qcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 0.9rem 1.4rem; }
+.lk-qcgrid h3 { font-size: 0.85rem; font-weight: 600; margin: 0 0 0.1rem; color: var(--text); }
+.lk-qcgrid h3 span { font-weight: 400; color: var(--muted); }
 </style>
 
 <section class="lk-wide lk-intro">
@@ -146,6 +150,12 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
       <h2>Selection, median values</h2>
       <dl class="lk-stats" id="lk-stats"></dl>
     </div>
+  </div>
+
+  <div class="lk-card lk-qc">
+    <h2>All quality values</h2>
+    <p class="lk-small" style="margin:0 0 0.6rem">One panel per value of the hicBuildMatrix quality report, with the direction that is better in the title. Grey: all libraries. Blue: the current selection. Dashed line: median of all libraries; red line: median of the selection. Each distribution is scaled to its own maximum, so the shapes are compared, not the counts. A + at the end of an axis means that higher values are counted in the last bar; on the logarithmic axes the first bar also holds libraries with no such contact.</p>
+    <div class="lk-qcgrid" id="lk-qc"></div>
   </div>
 
   <div class="lk-tablewrap">
@@ -409,6 +419,7 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
     $('f-y0').value = years[0]; $('f-y1').value = years[years.length - 1];
     var labs = $('lk-labs'); uniqueSorted('lab').forEach(function (v) { var o = document.createElement('option'); o.value = v; labs.appendChild(o); });
     var cells = $('lk-cells'); uniqueSorted('ce').slice(0, 1500).forEach(function (v) { var o = document.createElement('option'); o.value = v; cells.appendChild(o); });
+    initQc();
     readHash();
     ['f-q', 'f-lab', 'f-cell'].forEach(function (id) { $(id).addEventListener('input', debounce(apply, 150)); });
     ['f-assay', 'f-sp', 'f-ma', 'f-y0', 'f-y1'].forEach(function (id) { $(id).addEventListener('change', apply); });
@@ -568,24 +579,35 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
   }
 
   // histogram of a share in percent: all values in grey, the selection in blue, medians as lines
-  window.lkDrawHist = function (svg, allVals, selVals, active, extra) {
-    svg._lkArgs = [allVals, selVals, active, extra];  // kept for a redraw at a new width
-    var W = Math.max(320, Math.round(svg.getBoundingClientRect().width || 640)), H = 206, L = 14, B = 26, T = 52, bins = 50;
+  // opt (optional): {H: height, lo, hi: axis range, log: log10 axis, ticks: [values], f: value -> label text}
+  window.lkDrawHist = function (svg, allVals, selVals, active, extra, opt) {
+    svg._lkArgs = [allVals, selVals, active, extra, opt];  // kept for a redraw at a new width
+    opt = opt || {};
+    var lo = opt.lo == null ? 0 : opt.lo, hi = opt.hi == null ? 100 : opt.hi, lg = !!opt.log;
+    var fv = opt.f || function (v) { return (+v.toFixed(1)) + ' %'; };
+    var pos = function (v) { var p = lg ? (Math.log10(Math.max(v, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) : (v - lo) / (hi - lo); return Math.min(1, Math.max(0, p)); };
+    var ticks = opt.ticks || [0, 20, 40, 60, 80, 100];
+    var W = Math.max(260, Math.round(svg.getBoundingClientRect().width || 640)), H = opt.H || 206, L = 14, B = 26, T = 52, bins = W < 420 ? 30 : 50;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    var count = function (list) { var c = new Array(bins).fill(0); list.forEach(function (v) { c[Math.min(bins - 1, Math.max(0, Math.floor(v / 100 * bins)))]++; }); return c; };
+    var count = function (list) { var c = new Array(bins).fill(0); list.forEach(function (v) { c[Math.min(bins - 1, Math.floor(pos(v) * bins))]++; }); return c; };
     var ca = count(allVals), cs = count(selVals);
-    var maxA = Math.max.apply(null, ca), maxS = Math.max.apply(null, cs.concat([1]));
+    var maxA = Math.max.apply(null, ca.concat([1])), maxS = Math.max.apply(null, cs.concat([1]));
     var bw = (W - L - 6) / bins, ph = H - B - T, out = [];
+    var edge = function (i) { var p = i / bins; return lg ? Math.pow(10, Math.log10(lo) + p * (Math.log10(hi) - Math.log10(lo))) : lo + p * (hi - lo); };
     // all libraries scaled to their own maximum, the selection to its own: shapes are compared, not counts
     for (var i = 0; i < bins; i++) {
       var ha = ca[i] / maxA * ph, hs = selVals.length ? cs[i] / maxS * ph : 0, x = L + i * bw;
-      out.push('<rect x="' + (x + 0.5).toFixed(1) + '" y="' + (T + ph - ha).toFixed(1) + '" width="' + (bw - 1).toFixed(1) + '" height="' + ha.toFixed(1) + '" fill="var(--line)"/>');
-      if (hs > 0) { out.push('<rect x="' + (x + 0.5 + bw * 0.2).toFixed(1) + '" y="' + (T + ph - hs).toFixed(1) + '" width="' + (bw * 0.6 - 1).toFixed(1) + '" height="' + hs.toFixed(1) + '" fill="var(--accent)"><title>' + (i * 2) + ' to ' + (i * 2 + 2) + ' %: ' + cs[i] + ' selected</title></rect>'); }
+      out.push('<rect x="' + (x + 0.5).toFixed(1) + '" y="' + (T + ph - ha).toFixed(1) + '" width="' + Math.max(0.5, bw - 1).toFixed(1) + '" height="' + ha.toFixed(1) + '" fill="var(--line)"><title>' + fv(edge(i)) + ' to ' + fv(edge(i + 1)) + ': ' + ca[i] + ' of all' + (selVals.length && active ? ', ' + cs[i] + ' selected' : '') + '</title></rect>');
+      if (hs > 0) { out.push('<rect x="' + (x + 0.5 + bw * 0.2).toFixed(1) + '" y="' + (T + ph - hs).toFixed(1) + '" width="' + Math.max(0.5, bw * 0.6 - 1).toFixed(1) + '" height="' + hs.toFixed(1) + '" fill="var(--accent)"><title>' + fv(edge(i)) + ' to ' + fv(edge(i + 1)) + ': ' + cs[i] + ' selected</title></rect>'); }
     }
-    for (var t = 0; t <= 100; t += 20) { var tx = L + t / 100 * (W - L - 6); out.push('<line x1="' + tx + '" x2="' + tx + '" y1="' + (T + ph) + '" y2="' + (T + ph + 4) + '" stroke="var(--muted)"/><text x="' + tx + '" y="' + (H - 8) + '" text-anchor="middle">' + t + ' %</text>'); }
+    var mx = function (v) { return L + pos(v) * (W - L - 6); };
+    ticks.forEach(function (t, k) {
+      var tx = mx(t), anchor = k === 0 && tx - L < 20 ? 'start' : k === ticks.length - 1 && W - 6 - tx < 20 ? 'end' : 'middle';
+      out.push('<line x1="' + tx + '" x2="' + tx + '" y1="' + (T + ph) + '" y2="' + (T + ph + 4) + '" stroke="var(--muted)"/><text x="' + (anchor === 'start' ? tx - 4 : anchor === 'end' ? tx + 4 : tx) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '">' + (opt.tf ? opt.tf(t) : fv(t)) + (k === ticks.length - 1 && opt.over ? ' +' : '') + '</text>');
+    });
     out.push('<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '" stroke="var(--muted)"/>');
-    var mx = function (v) { return L + v / 100 * (W - L - 6); };
     var ma = median(allVals), ms = selVals.length ? median(selVals) : null;
+    if (ma == null) { svg.innerHTML = out.join(''); return; }
     out.push('<line x1="' + mx(ma) + '" x2="' + mx(ma) + '" y1="16" y2="' + (T + ph) + '" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>');
     var right = ms != null && ms > ma;
     // a label goes to the side of its line that faces away from the other median, unless it would leave the plot
@@ -595,10 +617,10 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
       if (!toRight && x - 5 - w < 0) { toRight = true; }
       return '<text class="lk-lab" x="' + (x + (toRight ? 5 : -5)) + '" y="' + y + '" text-anchor="' + (toRight ? 'start' : 'end') + '"' + (style ? ' style="' + style + '"' : '') + '>' + text + '</text>';
     };
-    out.push(label(mx(ma), 12, !right, 'median all ' + ma.toFixed(1) + ' %'));
+    out.push(label(mx(ma), 12, !right, (W < 420 ? 'all ' : 'median all ') + fv(ma)));
     if (ms != null && active) {
       out.push('<line x1="' + mx(ms) + '" x2="' + mx(ms) + '" y1="32" y2="' + (T + ph) + '" stroke="var(--accent-2)" stroke-width="2"/>');
-      out.push(label(mx(ms), 28, right, 'median selection ' + ms.toFixed(1) + ' %', 'fill:var(--accent-2);font-weight:600'));
+      out.push(label(mx(ms), 28, right, (W < 420 ? 'selection ' : 'median selection ') + fv(ms), 'fill:var(--accent-2);font-weight:600'));
     }
     if (extra) {  // median of single cells of the same cell type
       out.push('<line x1="' + mx(extra.v) + '" x2="' + mx(extra.v) + '" y1="48" y2="' + (T + ph) + '" stroke="var(--text)" stroke-width="2" stroke-dasharray="1 3"/>');
@@ -670,8 +692,45 @@ section.lk-intro.lk-wide { padding: 2rem clamp(1rem, 2.5vw, 2.5rem) 0.5rem; }
   }
 
   window.lkScatter = scatter;
+
+  // one histogram per quality value; get returns the value of a library or null
+  var QC_PANELS = [
+    {t: 'Read pairs sequenced', b: 'more pairs give finer matrices', get: function (r) { return r.n || null; },
+      o: {log: true, lo: 1e6, hi: 1e10, ticks: [1e6, 1e7, 1e8, 1e9, 1e10],
+        f: function (v) { return v >= 1e9 ? (+(v / 1e9).toPrecision(2)) + ' G' : (+(v / 1e6).toPrecision(2)) + ' M'; }}},
+    {m: 0}, {m: 3}, {m: 2}, {m: 1}, {m: 9},
+    {m: 8, o: {hi: 25, ticks: [0, 5, 10, 15, 20, 25], over: true}}, {m: 7, o: {hi: 25, ticks: [0, 5, 10, 15, 20, 25], over: true}},
+    {m: 4}, {m: 5}, {m: 6},
+    {m: 10, o: {hi: 50, ticks: [0, 10, 20, 30, 40, 50], over: true}}, {m: 11, o: {hi: 50, ticks: [0, 10, 20, 30, 40, 50], over: true}},
+    {m: 12, o: {hi: 50, ticks: [0, 10, 20, 30, 40, 50], over: true}}, {m: 13, o: {hi: 50, ticks: [0, 10, 20, 30, 40, 50], over: true}}, {m: 16},
+    {m: CHRM, o: {log: true, lo: 0.001, hi: 100, ticks: [0.001, 0.01, 0.1, 1, 10, 100], f: function (v) { return (v < 0.1 ? +v.toPrecision(2) : +v.toFixed(1)) + ' %'; }}},
+    {m: CHRMM, o: {log: true, lo: 0.001, hi: 100, ticks: [0.001, 0.01, 0.1, 1, 10, 100], f: function (v) { return (v < 0.1 ? +v.toPrecision(2) : +v.toFixed(1)) + ' %'; }}}
+  ];
+  var QC_OF = {0: 'of sequenced pairs', 3: 'of sequenced pairs', 7: 'of sequenced pairs', 8: 'of sequenced pairs', 9: 'of sequenced pairs',
+    1: 'of mappable pairs', 2: 'of mappable pairs', 16: 'of all chrM contacts'};
+  function initQc() {
+    var box = $('lk-qc');
+    box.innerHTML = QC_PANELS.map(function (p, i) {
+      if (p.m != null) {
+        p.t = p.t || NAMES[p.m]; p.b = p.b || BETTER[p.m];
+        p.get = p.get || function (r) { return r.m[p.m]; };
+        p.of = QC_OF[p.m] || 'of valid contacts';
+      }
+      return '<div><h3>' + esc(p.t) + ' <span>' + esc((p.of ? p.of + ', ' : '') + p.b) + '</span></h3>' +
+        '<svg class="lk-hist" id="qc-' + i + '" role="img" aria-label="Histogram of ' + esc(p.t) + ', all libraries and the selection"></svg></div>';
+    }).join('');
+  }
+  function qcPanels() {
+    var active = rows.length < all.length;
+    QC_PANELS.forEach(function (p, i) {
+      var vals = function (list) { return list.map(p.get).filter(function (v) { return v != null; }); };
+      window.lkDrawHist($('qc-' + i), vals(all), vals(rows), active, null, Object.assign({H: 170}, p.o || {}));
+    });
+  }
+
   function hist() {
     scatter();
+    qcPanels();
     var vals = function (list) { return list.map(function (r) { return r.m[4]; }).filter(function (v) { return v != null; }); };
     var s = scSelection(), active = rows.length < all.length;
     var extra = active && s.types.length === 1 ? {v: median(s.cells), label: 'single cells ' + s.types[0] + ' ' + median(s.cells).toFixed(1) + ' %'}
